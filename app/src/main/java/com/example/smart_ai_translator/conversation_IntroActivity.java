@@ -31,13 +31,8 @@ public class conversation_IntroActivity extends AppCompatActivity {
         });
 
         btnNextConversation.setOnClickListener(v -> {
-
-            Toast.makeText(
-                    conversation_IntroActivity.this,
-                    "Next feature coming soon",
-                    Toast.LENGTH_SHORT
-            ).show();
-
+            Intent intent = new Intent(conversation_IntroActivity.this,HomeActivity.class);
+            startActivity(intent);
         });
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
