@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+    <resources>
+
+        <!-- Main application background -->
+        <color name="background_dark">#0B1220</color>
+        <color name="black">#FF000000</color>
+        <color name="white">#FFFFFFFF</color>
+
+        <!-- Cards and secondary surfaces -->
+        <color name="surface_dark">#162238</color>
+
+        <!-- Main buttons and active elements -->
+        <color name="primary_blue">#3B82F6</color>
+
+        <!-- Highlights and accent icons -->
+        <color name="accent_blue">#38BDF8</color>
+
+        <!-- Text colors -->
+        <color name="text_primary">#F8FAFC</color>
+        <color name="text_secondary">#94A3B8</color>
+
+    </resources>
+

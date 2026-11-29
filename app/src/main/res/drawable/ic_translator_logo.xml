@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp"
+    android:height="128dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+
+    <!-- Rounded dark logo background -->
+    <path
+        android:fillColor="@color/surface_dark"
+        android:strokeColor="#304360"
+        android:strokeWidth="1.5"
+        android:pathData="M28,8 H100 C111,8 120,17 120,28 V100 C120,111 111,120 100,120 H28 C17,120 8,111 8,100 V28 C8,17 17,8 28,8 Z"/>
+
+    <!-- First blue speech bubble -->
+    <path
+        android:fillColor="@color/primary_blue"
+        android:pathData="M38,23 H74 C80.6,23 86,28.4 86,35 V56 C86,62.6 80.6,68 74,68 H49 L38,77 V68 C31.4,68 26,62.6 26,56 V35 C26,28.4 31.4,23 38,23 Z"/>
+
+    <!-- Second cyan speech bubble -->
+    <path
+        android:fillColor="@color/accent_blue"
+        android:pathData="M69,57 H92 C98.6,57 104,62.4 104,69 V90 C104,96.6 98.6,102 92,102 H88 V112 L75,102 H69 C62.4,102 57,96.6 57,90 V69 C57,62.4 62.4,57 69,57 Z"/>
+
+    <!-- English letter A -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/text_primary"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M43,55 L51,36 L59,55 M46,49 H56"/>
+
+    <!-- Translation arrows -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/background_dark"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M72,75 H92 M86,69 L92,75 L86,81 M90,86 H70 M76,80 L70,86 L76,92"/>
+
+</vector>
