@@ -1,10 +1,179 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#0B1220"
+    android:fillViewport="true"
     tools:context=".txt_translationActivity">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:id="@+id/translation_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <LinearLayout
+            android:id="@+id/translation_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_back_translation"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:text="←"
+                android:textColor="#38BDF8"
+                android:textSize="24sp"
+                android:textAllCaps="false"
+                android:backgroundTint="#162238"
+                app:cornerRadius="14dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+ />
+
+            <TextView
+                android:id="@+id/text_trans_heading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="Text Translation"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="#F8FAFC"
+                android:gravity="center_vertical" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txt_translation_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Translate instantly between English, Dari, and Pashto using AI."
+            android:textColor="#94A3B8"
+            android:textSize="14sp"
+            android:lineSpacingExtra="4dp"
+            android:gravity="start" />
+
+        <LinearLayout
+            android:id="@+id/lang_trans_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center_vertical"
+            android:minHeight="64dp"
+            android:orientation="horizontal">
+
+
+            <LinearLayout
+                android:id="@+id/from_language_container"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="#162238"
+                android:minHeight="76dp"
+                android:gravity="center_vertical">
+
+
+                <TextView
+                    android:id="@+id/from_language_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="FROM"
+                    android:textColor="#94A3B8"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:gravity="start" />
+
+                <Spinner
+                    android:id="@+id/spinner_from_language"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="4dp"
+                    android:spinnerMode="dropdown"
+                    android:popupBackground="#162238"/>
+
+            </LinearLayout>
+
+
+            <Button
+                android:id="@+id/btn_swap_lang"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:padding="0dp"
+                android:backgroundTint="#162238"
+                android:text="⇄"
+                android:textColor="#38BDF8"
+                android:textSize="24sp"
+                android:textAllCaps="false"
+                android:gravity="center" />
+
+
+            <LinearLayout
+                android:id="@+id/to_language_container"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="#162238"
+                android:gravity="center_vertical"
+                android:minHeight="76dp"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:id="@+id/to_language_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="TO"
+                    android:textColor="#94A3B8"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:gravity="start" />
+                <Spinner
+                    android:id="@+id/spinner_to_language"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="4dp"
+                    android:spinnerMode="dropdown"
+                    android:popupBackground="#162238"/>
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/edit_input_text"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:layout_marginTop="24dp"
+            android:background="#162238"
+            android:gravity="top|start"
+            android:hint="Type your text here..."
+            android:inputType="textMultiLine"
+            android:padding="16dp"
+            android:textColor="#F8FAFC"
+            android:textColorHint="#94A3B8"
+            android:textDirection="firstStrong"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+
+</ScrollView>
