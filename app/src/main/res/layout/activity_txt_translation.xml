@@ -174,6 +174,60 @@
             android:textDirection="firstStrong"
             android:textSize="16sp" />
 
+
+        <Button
+            android:id="@+id/btn_translate"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="#3B82F6"
+            android:text="Translate"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:textAllCaps="false"
+            android:gravity="center" />
+
+
+        <LinearLayout
+            android:id="@+id/translation_result_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="vertical"
+            android:background="#162238"
+            android:padding="16dp"
+            android:minHeight="140dp"
+            android:gravity="top">
+
+
+            <TextView
+                android:id="@+id/translation_result_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="TRANSLATED TEXT"
+                android:textColor="#38BDF8"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:gravity="start" />
+
+            <TextView
+                android:id="@+id/txt_translation_result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="70dp"
+                android:text="Your translation will appear here..."
+                android:textColor="#94A3B8"
+                android:textSize="16sp"
+                android:gravity="start"
+                android:textDirection="firstStrong" />
+
+
+        </LinearLayout>
+
+
+
     </LinearLayout>
 
 </ScrollView>

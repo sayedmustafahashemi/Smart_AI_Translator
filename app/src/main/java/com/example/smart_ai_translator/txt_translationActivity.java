@@ -22,12 +22,18 @@ import android.graphics.Color;
 import android.widget.Button;
 import android.widget.Toast;
 
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+
 
 public class txt_translationActivity extends AppCompatActivity {
     Button btn_back_translation;
-
     Button btn_swap_lang;
     Spinner spinnerFrom, spinnerTo;
+    EditText edit_input_text;
+    Button btn_translate;
+    TextView txt_translation_result;
 
 
     @Override
@@ -39,6 +45,36 @@ public class txt_translationActivity extends AppCompatActivity {
         spinnerFrom = findViewById(R.id.spinner_from_language);
         spinnerTo = findViewById(R.id.spinner_to_language);
         btn_swap_lang = findViewById(R.id.btn_swap_lang);
+        edit_input_text = findViewById(R.id.edit_input_text);
+        btn_translate = findViewById(R.id.btn_translate);
+
+        txt_translation_result = findViewById(R.id.txt_translation_result);
+
+        btn_translate.setOnClickListener(v -> {
+
+            String inputText = edit_input_text.getText().toString().trim();
+            String fromLanguage = spinnerFrom.getSelectedItem().toString();
+            String toLanguage = spinnerTo.getSelectedItem().toString();
+
+            if (inputText.isEmpty()) {
+                edit_input_text.setError("Please enter some text");
+                return;
+            }
+
+            if (fromLanguage.equals(toLanguage)) {
+                txt_translation_result.setText("Please select two different languages.");
+                return;
+            }
+
+            txt_translation_result.setText(
+                    "From: " + fromLanguage +
+                            "\nTo: " + toLanguage +
+                            "\n\nInput: " + inputText +
+                            "\n\nTranslation engine not connected yet."
+            );
+
+        });
+
 
         btn_swap_lang.setOnClickListener(v -> {
 
@@ -49,10 +85,6 @@ public class txt_translationActivity extends AppCompatActivity {
             spinnerTo.setSelection(fromIndex);
 
         });
-
-
-
-
 
 
         btn_swap_lang.setOnClickListener(v -> {

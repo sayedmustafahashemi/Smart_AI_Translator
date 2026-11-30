@@ -18,5 +18,12 @@ local.properties
 *.keystore
 key.properties
 .idea/
+ai_backend/.venv/
+
+ai_backend/models/
+ai_backend/.cache/
+ai_backend/__pycache__/
+*.pyc
+
 
 
