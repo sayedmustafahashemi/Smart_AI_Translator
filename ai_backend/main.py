@@ -1,6 +1,8 @@
-from fastapi import FastAPI
-from pydantic import BaseModel #defines the structure of information our API accepts.
-from typing import Literal #- limits the language choices to English, Dari, and Pashto.
+from fastapi import FastAPI     #defines the structure of information our API accepts.
+from pydantic import BaseModel   #- limits the language choices to English, Dari, and Pashto.
+from typing import Literal
+from translation_engine import translate_text
+
 
 
 app = FastAPI(title="Smart AI Translator API")
@@ -17,7 +19,7 @@ def home(): #define the function to respond to address
 def health():
     return {
         "status": "ok",
-        "model_loaded": False
+        "model_loaded": True
     }
 
 class TranslationRequest(BaseModel): #defines the data our Android app must send.
@@ -26,13 +28,24 @@ class TranslationRequest(BaseModel): #defines the data our Android app must send
     target_language: Literal["English", "Dari", "Pashto"]
 
 
-@app.post("/translate") #	Creates an endpoint that receives translation requests
-def translate(request: TranslationRequest): #Defines the expected input data
+
+@app.post("/translate")
+def translate(request: TranslationRequest):
+
+    # Send the sentence to our real NLLB AI model.
+    translated_text = translate_text(
+        request.text,
+        request.source_language,
+        request.target_language
+    )
+
+    # Return the real AI translation.
     return {
-        "status": "model_not_loaded", #Reports the current translation-engine state
-        "source_language": request.source_language, #Reads the FROM language
-        "target_language": request.target_language, #read To language
-        "original_text": request.text, #Reads the sentence
-        "translated_text": None #Indicates no translation was generated yet
+        "status": "success",
+        "source_language": request.source_language,
+        "target_language": request.target_language,
+        "original_text": request.text,
+        "translated_text": translated_text
     }
+
 
