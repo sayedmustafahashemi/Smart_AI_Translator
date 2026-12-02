@@ -2,6 +2,16 @@
 from pathlib import Path
 import ctranslate2
 import sentencepiece as spm
+from pathlib import Path
+import ctranslate2
+import sentencepiece as spm
+from meaning_processor import prepare_meaning
+
+from meaning_processor import prepare_meaning
+
+from dari_style import refine_dari
+
+
 
 # Locate our downloaded AI model.
 MODEL_DIR = Path(__file__).resolve().parent / "models" / "nllb-600m-int8"
@@ -29,9 +39,20 @@ translator = ctranslate2.Translator(
 
 
 def translate_text(text, source_language, target_language):
+    
+
+    
 
     source_code = LANGUAGE_CODES[source_language]
     target_code = LANGUAGE_CODES[target_language]
+
+
+    # Prepare the intended meaning before translation.
+
+    original_text = text
+    text = prepare_meaning(text, source_language)
+
+
 
     # Convert input text into model tokens.
     tokens = (
@@ -57,4 +78,15 @@ def translate_text(text, source_language, target_language):
     ]
 
     # Return readable translated text.
-    return tokenizer.decode(clean_tokens)
+    
+    translated_text = tokenizer.decode(clean_tokens)
+
+    if target_language == "Dari":
+        translated_text = refine_dari(
+        translated_text,
+        original_text,
+        source_language
+    )
+
+    return translated_text
+
