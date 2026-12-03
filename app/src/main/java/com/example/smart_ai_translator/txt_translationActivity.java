@@ -31,6 +31,10 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+
+
 
 public class txt_translationActivity extends AppCompatActivity {
 
@@ -43,6 +47,9 @@ public class txt_translationActivity extends AppCompatActivity {
 
     // Manages saved translations in the local SQLite database.
     private TranslationHistoryDbHelper historyDb;
+
+    // Tracks whether a successful translation is available to copy.
+    private boolean hasValidTranslation = false;
 
 
     @Override
@@ -62,6 +69,60 @@ public class txt_translationActivity extends AppCompatActivity {
         edit_input_text = findViewById(R.id.edit_input_text);
         btn_translate = findViewById(R.id.btn_translate);
         txt_translation_result = findViewById(R.id.txt_translation_result);
+
+// Connect the Copy and Clear buttons to our XML layout.
+        Button btn_copy_translation = findViewById(R.id.btn_copy_translation);
+        Button btn_clear_translation = findViewById(R.id.btn_clear_translation);
+
+
+// CLEAR BUTTON: Remove input and displayed translation.
+        btn_clear_translation.setOnClickListener(v -> {
+
+            // Prevent clearing while an AI request is running.
+            if (!btn_translate.isEnabled()) {
+                Toast.makeText(this, "Translation in progress", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Clear the user's input.
+            edit_input_text.setText("");
+
+            // Restore the initial result message.
+            txt_translation_result.setText("Your translation will appear here...");
+
+            // Prevent copying the placeholder.
+            hasValidTranslation = false;
+
+            // Existing SQLite history is NOT deleted.
+        });
+
+
+// COPY BUTTON: Copy only a successful translation.
+        btn_copy_translation.setOnClickListener(v -> {
+
+            // Do not copy placeholders, errors, or loading messages.
+            if (!hasValidTranslation || !btn_translate.isEnabled()) {
+                Toast.makeText(this, "No translation to copy", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Access Android's clipboard service.
+            ClipboardManager clipboard =
+                    (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+
+            // Copy the actual translated text.
+            if (clipboard != null) {
+                ClipData clip = ClipData.newPlainText(
+                        "Translated text",
+                        txt_translation_result.getText().toString()
+                );
+
+                clipboard.setPrimaryClip(clip);
+
+                Toast.makeText(this, "Translation copied", Toast.LENGTH_SHORT).show();
+            }
+        });
+
 
 
         btn_translate.setOnClickListener(v -> {
@@ -251,7 +312,8 @@ public class txt_translationActivity extends AppCompatActivity {
             String fromLanguage,
             String toLanguage
     ) {
-
+// A new translation request has started.
+        hasValidTranslation = false;
         // Show loading text and disable repeated Translate clicks.
         btn_translate.setEnabled(false);
         txt_translation_result.setText("Translating with AI...");
@@ -386,6 +448,9 @@ public class txt_translationActivity extends AppCompatActivity {
 
                     txt_translation_result.setText(translatedText);
                     btn_translate.setEnabled(true);
+
+                    // The AI returned a valid translation, so copying is allowed.
+                    hasValidTranslation = true;
 
                     // Warn only if the translation could not be saved.
                     if (!finalHistorySaved) {
