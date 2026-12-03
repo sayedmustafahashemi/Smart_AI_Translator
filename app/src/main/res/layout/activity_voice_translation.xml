@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:fitsSystemWindows="true"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B1220"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- BACK BUTTON -->
+        <Button
+            android:id="@+id/btn_back_voice"
+            android:layout_width="64dp"
+            android:layout_height="48dp"
+            android:text="← Back"
+            android:textAllCaps="false"
+            android:textColor="#38BDF8"
+            android:backgroundTint="#162238" />
+
+        <!-- SCREEN TITLE -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Voice Translation"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:textColor="#F8FAFC" />
+
+        <!-- DESCRIPTION -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Speak in one language and hear the translation in another."
+            android:textColor="#94A3B8"
+            android:textSize="14sp" />
+
+        <!-- LANGUAGE SELECTION -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:orientation="horizontal">
+
+            <!-- SOURCE LANGUAGE -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="#162238">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SPEAK IN"
+                    android:textSize="12sp"
+                    android:textColor="#38BDF8" />
+
+                <Spinner
+                    android:id="@+id/spinner_voice_from"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp" />
+            </LinearLayout>
+
+            <!-- TARGET LANGUAGE -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="#162238">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="TRANSLATE TO"
+                    android:textSize="12sp"
+                    android:textColor="#38BDF8" />
+
+                <Spinner
+                    android:id="@+id/spinner_voice_to"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- MICROPHONE BUTTON -->
+        <Button
+            android:id="@+id/btn_start_voice"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="28dp"
+            android:text="🎤  Start Speaking"
+            android:textAllCaps="false"
+            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#3B82F6" />
+
+        <!-- MICROPHONE STATUS -->
+        <TextView
+            android:id="@+id/txt_voice_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Tap the microphone to begin."
+            android:textSize="14sp"
+            android:textColor="#94A3B8"
+            android:gravity="center" />
+
+        <!-- RECOGNIZED SPEECH -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="#162238">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="RECOGNIZED SPEECH"
+                android:textColor="#38BDF8"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txt_recognized_speech"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="56dp"
+                android:text="Your spoken words will appear here..."
+                android:textColor="#F8FAFC"
+                android:textSize="16sp"
+                android:textDirection="firstStrong" />
+        </LinearLayout>
+
+        <!-- TRANSLATED SPEECH -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="#162238">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="TRANSLATED TEXT"
+                android:textColor="#38BDF8"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txt_voice_translation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="56dp"
+                android:text="Your translation will appear here..."
+                android:textColor="#F8FAFC"
+                android:textSize="16sp"
+                android:textDirection="firstStrong" />
+        </LinearLayout>
+
+        <!-- PLAY TRANSLATED VOICE -->
+        <Button
+            android:id="@+id/btn_play_translation"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="20dp"
+            android:text="▶  Play Translation"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#3B82F6"
+            android:enabled="false" />
+
+    </LinearLayout>
+
+</ScrollView>
