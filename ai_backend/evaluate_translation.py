@@ -115,6 +115,26 @@ TESTS.extend([
 
 ])
 
+
+# Pashto tense-preservation regression tests.
+TESTS.extend([
+    ("English", "Pashto",
+     "She is reading a book now.",
+     "هغه اوس یو کتاب لولي.",
+     "Present continuous"),
+
+    ("English", "Pashto",
+     "She was reading a book yesterday.",
+     "هغې پرون یو کتاب لوسته.",
+     "Past continuous"),
+
+    ("English", "Pashto",
+     "She will read a book tomorrow.",
+     "هغه به سبا یو کتاب ولولي.",
+     "Future tense"),
+])
+
+
 # Store all evaluation results.
 results = []
 
