@@ -11,6 +11,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import android.content.Intent;
+import android.widget.Button;
+
 
 public class HomeActivity extends AppCompatActivity {
     Button btn_txtHome,btn_voice_home,btn_camera_home,btn_conversation_home,btn_assistant_home,btn_history_home;
@@ -29,6 +32,14 @@ public class HomeActivity extends AppCompatActivity {
         btn_conversation_home = findViewById(R.id.btn_conversation_home);
         btn_assistant_home = findViewById(R.id.btn_assistant_home);
         btn_history_home = findViewById(R.id.btn_history_home);
+
+        btn_history_home.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    HomeActivity.this,
+                    HistoryActivity.class
+            );
+            startActivity(intent);
+        });
 
         btn_txtHome.setOnClickListener(new View.OnClickListener() {
             @Override

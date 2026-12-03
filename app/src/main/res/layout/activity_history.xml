@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="#0B1220">
+
+    <!-- Return to the previous screen -->
+    <Button
+        android:id="@+id/btn_back_history"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:text="← Back"
+        android:textAllCaps="false"
+        android:textColor="#F8FAFC"
+        android:backgroundTint="#162238" />
+
+    <!-- Screen heading -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Translation History"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:textColor="#F8FAFC" />
+
+    <!-- Number of saved translations -->
+    <TextView
+        android:id="@+id/history_count"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Saved translations: 0"
+        android:textSize="14sp"
+        android:textColor="#38BDF8" />
+
+    <!-- Displayed when history is empty -->
+    <TextView
+        android:id="@+id/text_empty_history"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:text="No translations saved yet."
+        android:textSize="16sp"
+        android:textColor="#94A3B8" />
+
+    <!-- Scrollable list of translation records -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="16dp"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/history_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+    </ScrollView>
+
+</LinearLayout>

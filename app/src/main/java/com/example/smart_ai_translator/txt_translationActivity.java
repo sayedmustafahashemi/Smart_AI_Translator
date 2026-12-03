@@ -1,9 +1,11 @@
+
 package com.example.smart_ai_translator;
 
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -32,7 +34,6 @@ import java.nio.charset.StandardCharsets;
 
 public class txt_translationActivity extends AppCompatActivity {
 
-
     Button btn_back_translation;
     Button btn_swap_lang;
     Spinner spinnerFrom, spinnerTo;
@@ -40,12 +41,18 @@ public class txt_translationActivity extends AppCompatActivity {
     Button btn_translate;
     TextView txt_translation_result;
 
+    // Manages saved translations in the local SQLite database.
+    private TranslationHistoryDbHelper historyDb;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_txt_translation);
+
+        // Prepare the local translation history database.
+        historyDb = new TranslationHistoryDbHelper(this);
 
 
         btn_back_translation = findViewById(R.id.btn_back_translation);
@@ -55,7 +62,6 @@ public class txt_translationActivity extends AppCompatActivity {
         edit_input_text = findViewById(R.id.edit_input_text);
         btn_translate = findViewById(R.id.btn_translate);
         txt_translation_result = findViewById(R.id.txt_translation_result);
-
 
 
         btn_translate.setOnClickListener(v -> {
@@ -335,11 +341,60 @@ public class txt_translationActivity extends AppCompatActivity {
                 );
 
 
+                // ============================================
+                // NEW FEATURE: SAVE TRANSLATION TO SQLITE
+                // ============================================
+
+                boolean historySaved = false;
+
+                try {
+
+                    // Save only after the AI translation succeeds.
+                    // SQLite runs in this background thread,
+                    // so it does not block the Android interface.
+                    long savedId = historyDb.saveTranslation(
+                            fromLanguage,
+                            toLanguage,
+                            inputText,
+                            translatedText
+                    );
+
+                    // SQLite returns -1 if insertion fails.
+                    historySaved = savedId != -1;
+
+                } catch (Exception dbError) {
+
+                    // A database error must not hide a valid translation.
+                    Log.e(
+                            "TranslationHistory",
+                            "Failed to save translation",
+                            dbError
+                    );
+
+                }
+
+                // Make this result available inside the UI callback.
+                boolean finalHistorySaved = historySaved;
+
+                // ============================================
+                // END OF NEW SQLITE CODE
+                // ============================================
+
+
                 // Display the real translation on Android's main UI thread.
                 runOnUiThread(() -> {
 
                     txt_translation_result.setText(translatedText);
                     btn_translate.setEnabled(true);
+
+                    // Warn only if the translation could not be saved.
+                    if (!finalHistorySaved) {
+                        Toast.makeText(
+                                txt_translationActivity.this,
+                                "Translation completed, but history was not saved.",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
 
                 });
 
