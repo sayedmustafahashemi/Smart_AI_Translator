@@ -66,6 +66,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Locale;
+import android.util.Log;
 
 
 
@@ -556,6 +557,34 @@ public class VoiceTranslationActivity extends AppCompatActivity {
 
                 String resultText =
                         jsonResponse.getString("translated_text");
+
+
+// Save successful voice translations to SQLite.
+// This runs on the existing background thread.
+                TranslationHistoryDbHelper historyDb =
+                        new TranslationHistoryDbHelper(getApplicationContext());
+
+                try {
+                    long savedId = historyDb.saveTranslation(
+                            sourceLanguage,
+                            targetLanguage,
+                            spokenText,
+                            resultText
+                    );
+
+                    if (savedId == -1) {
+                        Log.w("VoiceHistory", "Translation was not saved");
+                    }
+
+                } catch (Exception e) {
+                    // A history error must not interrupt translation.
+                    Log.e("VoiceHistory", "Database error", e);
+
+                } finally {
+                    // Release the database helper.
+                    historyDb.close();
+                }
+
 
 
                 // Display the real AI translation.
