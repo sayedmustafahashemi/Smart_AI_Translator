@@ -10,12 +10,29 @@
     tools:context=".Voice_translationIntroActivity">
 
 
+    <!-- Skip introduction and go to Home -->
+    <Button
+        android:id="@+id/btn_skip_intro"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="24dp"
+        android:text="Skip"
+        android:textAllCaps="false"
+        android:textSize="14sp"
+        android:textColor="#38BDF8"
+        android:backgroundTint="#162238"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+
+
     <ScrollView
+        app:layout_constraintTop_toBottomOf="@id/btn_skip_intro"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
         android:fillViewport="true"
-        tools:ignore="MissingConstraints">
+        >
 
         <LinearLayout
             android:layout_width="match_parent"

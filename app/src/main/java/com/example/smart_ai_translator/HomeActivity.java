@@ -46,6 +46,31 @@ public class HomeActivity extends AppCompatActivity {
         btn_assistant_home = findViewById(R.id.btn_assistant_home);
         btn_history_home = findViewById(R.id.btn_history_home);
 
+
+        // Open Live Conversation.
+        btn_conversation_home.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    HomeActivity.this,
+                    LearningHubActivity.class
+            );
+            startActivity(intent);
+        });
+
+
+
+
+
+
+// Open Camera Translation from the Home screen.
+        btn_camera_home.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    HomeActivity.this,
+                    CameraTranslationActivity.class
+            );
+            startActivity(intent);
+        });
+
+
         // Open Translation History.
         btn_history_home.setOnClickListener(v -> {
             Intent intent = new Intent(
@@ -78,6 +103,9 @@ public class HomeActivity extends AppCompatActivity {
 
             startActivity(intent);
         });
+
+
+
 
         // Preserve the existing system bar handling.
         ViewCompat.setOnApplyWindowInsetsListener(

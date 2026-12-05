@@ -7,12 +7,27 @@
     android:layout_height="match_parent"
     android:background="#0B1220">
 
+    <!-- NEW: Skip button - opens Home directly -->
+    <Button
+        android:id="@+id/btn_skip_intro"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="24dp"
+        android:backgroundTint="#162238"
+        android:text="Skip"
+        android:textAllCaps="false"
+        android:textColor="#38BDF8"
+        android:textSize="14sp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <ScrollView
         android:id="@+id/intro_scroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:fillViewport="true"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btn_skip_intro"
         app:layout_constraintBottom_toTopOf="@id/btn_back"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -95,6 +110,7 @@
 
     </ScrollView>
 
+    <!-- Existing Back button - unchanged -->
     <Button
         android:id="@+id/btn_back"
         android:layout_width="0dp"
@@ -111,6 +127,7 @@
         app:layout_constraintEnd_toStartOf="@id/btn_next"
         app:layout_constraintBottom_toBottomOf="parent" />
 
+    <!-- Existing Next button - unchanged -->
     <Button
         android:id="@+id/btn_next"
         android:layout_width="0dp"

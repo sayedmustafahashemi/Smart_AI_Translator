@@ -14,7 +14,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class text_tranlationIntroActivity extends AppCompatActivity {
-    Button btnBack,btnNext;
+    Button btnBack,btnNext,btn_skip_intro;
     @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,6 +23,26 @@ public class text_tranlationIntroActivity extends AppCompatActivity {
         setContentView(R.layout.activity_text_tranlation_intro);
          btnBack = findViewById(R.id.btn_back);
          btnNext = findViewById(R.id.btn_next);
+         btn_skip_intro = findViewById(R.id.btn_skip_intro);
+
+
+// Skip the remaining introduction pages and open Home.
+        Button btnSkip = findViewById(R.id.btn_skip_intro);
+
+        btnSkip.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    text_tranlationIntroActivity.this,
+                    HomeActivity.class
+            );
+
+            intent.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+            );
+
+            startActivity(intent);
+        });
+
 
 
         btnNext.setOnClickListener(new View.OnClickListener() {
