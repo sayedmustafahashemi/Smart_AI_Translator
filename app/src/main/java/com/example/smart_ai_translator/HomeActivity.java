@@ -2,20 +2,6 @@ package com.example.smart_ai_translator;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
-import android.widget.Toast;
-
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import android.content.Intent;
-import android.widget.Button;
-import android.content.Intent;
-import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 
 import androidx.activity.EdgeToEdge;
@@ -81,15 +67,12 @@ public class HomeActivity extends AppCompatActivity {
         });
 
         // Open Text Translation.
-        btn_txtHome.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(
-                        HomeActivity.this,
-                        txt_translationActivity.class
-                );
-                startActivity(intent);
-            }
+        btn_txtHome.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    HomeActivity.this,
+                    txt_translationActivity.class
+            );
+            startActivity(intent);
         });
 
         // NEW: Open Voice Translation.

@@ -3,9 +3,7 @@ package com.example.smart_ai_translator;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,7 +11,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-public class text_tranlationIntroActivity extends AppCompatActivity {
+public class text_translationIntroActivity extends AppCompatActivity {
     Button btnBack,btnNext,btn_skip_intro;
     @SuppressLint("MissingInflatedId")
     @Override
@@ -27,11 +25,11 @@ public class text_tranlationIntroActivity extends AppCompatActivity {
 
 
 // Skip the remaining introduction pages and open Home.
-        Button btnSkip = findViewById(R.id.btn_skip_intro);
+        @SuppressLint("CutPasteId") Button btnSkip = findViewById(R.id.btn_skip_intro);
 
         btnSkip.setOnClickListener(v -> {
             Intent intent = new Intent(
-                    text_tranlationIntroActivity.this,
+                    text_translationIntroActivity.this,
                     HomeActivity.class
             );
 
@@ -45,16 +43,11 @@ public class text_tranlationIntroActivity extends AppCompatActivity {
 
 
 
-        btnNext.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(text_tranlationIntroActivity.this,Voice_translationIntroActivity.class);
-                startActivity(intent);
-            }
+        btnNext.setOnClickListener(v -> {
+            Intent intent = new Intent(text_translationIntroActivity.this,Voice_translationIntroActivity.class);
+            startActivity(intent);
         });
-        btnBack.setOnClickListener(v -> {
-            finish();
-        });
+        btnBack.setOnClickListener(v -> finish());
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());

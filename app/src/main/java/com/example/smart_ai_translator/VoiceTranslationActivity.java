@@ -1,38 +1,6 @@
 package com.example.smart_ai_translator;
 
-import android.os.Bundle;
-
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import android.graphics.Color;
-import android.os.Bundle;
-import android.speech.SpeechRecognizer;
-import android.speech.tts.TextToSpeech;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.Spinner;
-import android.widget.TextView;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AppCompatActivity;
-
-import java.util.Locale;
-import android.content.Intent;
-import android.os.Build;
-import android.speech.RecognizerIntent;
-import android.speech.RecognitionSupport;
-import android.speech.RecognitionSupportCallback;
-
-import android.app.Activity;
-import android.content.ActivityNotFoundException;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import java.util.ArrayList;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -40,11 +8,12 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.speech.RecognizerIntent;
 import android.speech.RecognitionSupport;
 import android.speech.RecognitionSupportCallback;
+import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -54,11 +23,14 @@ import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -66,7 +38,6 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Locale;
-import android.util.Log;
 
 
 
@@ -91,6 +62,7 @@ public class VoiceTranslationActivity extends AppCompatActivity {
 
 
     // Request local network permission on Android 17 when necessary.
+    @SuppressLint("SetTextI18n")
     private final ActivityResultLauncher<String> networkPermissionLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.RequestPermission(),
@@ -120,6 +92,7 @@ public class VoiceTranslationActivity extends AppCompatActivity {
 
 
     // Receive recognized speech from Google's speech input screen.
+    @SuppressLint("SetTextI18n")
     private final ActivityResultLauncher<Intent> speechLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.StartActivityForResult(),
@@ -181,6 +154,7 @@ public class VoiceTranslationActivity extends AppCompatActivity {
             );
 
 
+    @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -214,51 +188,7 @@ public class VoiceTranslationActivity extends AppCompatActivity {
         // LANGUAGE SPINNERS — EXISTING FUNCTIONALITY
         // -----------------------------------------
 
-        String[] languages = {"English", "Dari", "Pashto"};
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
-                this,
-                android.R.layout.simple_spinner_item,
-                languages
-        ) {
-
-            @Override
-            public View getView(
-                    int position,
-                    View convertView,
-                    ViewGroup parent
-            ) {
-                TextView view = (TextView) super.getView(
-                        position, convertView, parent
-                );
-
-                view.setTextColor(Color.WHITE);
-                return view;
-            }
-
-            @Override
-            public View getDropDownView(
-                    int position,
-                    View convertView,
-                    ViewGroup parent
-            ) {
-                TextView view = (TextView) super.getDropDownView(
-                        position, convertView, parent
-                );
-
-                view.setTextColor(Color.WHITE);
-
-                view.setBackgroundColor(
-                        Color.parseColor("#162238")
-                );
-
-                return view;
-            }
-        };
-
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
-        );
+        ArrayAdapter<String> adapter = getStringArrayAdapter();
 
         fromSpinner.setAdapter(adapter);
         toSpinner.setAdapter(adapter);
@@ -301,7 +231,7 @@ public class VoiceTranslationActivity extends AppCompatActivity {
 
                             @Override
                             public void onSupportResult(
-                                    RecognitionSupport support
+                                    @NonNull RecognitionSupport support
                             ) {
 
                                 // Display the recognizer's reported languages.
@@ -442,11 +372,63 @@ public class VoiceTranslationActivity extends AppCompatActivity {
 
     } // End of onCreate()
 
+    @NonNull
+    private ArrayAdapter<String> getStringArrayAdapter() {
+        String[] languages = {"English", "Dari", "Pashto"};
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                languages
+        ) {
+
+            @NonNull
+            @Override
+            public View getView(
+                    int position,
+                    View convertView,
+                    @NonNull ViewGroup parent
+            ) {
+                TextView view = (TextView) super.getView(
+                        position, convertView, parent
+                );
+
+                view.setTextColor(Color.WHITE);
+                return view;
+            }
+
+            @Override
+            public View getDropDownView(
+                    int position,
+                    View convertView,
+                    @NonNull ViewGroup parent
+            ) {
+                TextView view = (TextView) super.getDropDownView(
+                        position, convertView, parent
+                );
+
+                view.setTextColor(Color.WHITE);
+
+                view.setBackgroundColor(
+                        Color.parseColor("#162238")
+                );
+
+                return view;
+            }
+        };
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+        return adapter;
+    }
+
 
     // -----------------------------------------
     // NEW: TRANSLATE RECOGNIZED SPEECH
     // -----------------------------------------
 
+    @SuppressLint("SetTextI18n")
     private void translateSpeech(
             String spokenText,
             String sourceLanguage,
@@ -526,45 +508,13 @@ public class VoiceTranslationActivity extends AppCompatActivity {
                 }
 
 
-                int responseCode = connection.getResponseCode();
-
-                if (responseCode != 200) {
-                    throw new Exception(
-                            "Server error: HTTP " + responseCode
-                    );
-                }
-
-
-                // Read the translation returned by our Python backend.
-                StringBuilder response = new StringBuilder();
-
-                try (BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(
-                                connection.getInputStream(),
-                                StandardCharsets.UTF_8
-                        )
-                )) {
-
-                    String line;
-
-                    while ((line = reader.readLine()) != null) {
-                        response.append(line);
-                    }
-                }
-
-                JSONObject jsonResponse =
-                        new JSONObject(response.toString());
-
-                String resultText =
-                        jsonResponse.getString("translated_text");
+                String resultText = getString(connection);
 
 
 // Save successful voice translations to SQLite.
 // This runs on the existing background thread.
-                TranslationHistoryDbHelper historyDb =
-                        new TranslationHistoryDbHelper(getApplicationContext());
 
-                try {
+                try (TranslationHistoryDbHelper historyDb = new TranslationHistoryDbHelper(getApplicationContext())) {
                     long savedId = historyDb.saveTranslation(
                             sourceLanguage,
                             targetLanguage,
@@ -580,11 +530,8 @@ public class VoiceTranslationActivity extends AppCompatActivity {
                     // A history error must not interrupt translation.
                     Log.e("VoiceHistory", "Database error", e);
 
-                } finally {
-                    // Release the database helper.
-                    historyDb.close();
                 }
-
+                // Release the database helper.
 
 
                 // Display the real AI translation.
@@ -624,6 +571,44 @@ public class VoiceTranslationActivity extends AppCompatActivity {
         }).start();
 
     } // End of translateSpeech()
+
+    @NonNull
+    private static String getString(HttpURLConnection connection) throws Exception {
+        int responseCode = connection.getResponseCode();
+
+        if (responseCode != 200) {
+            throw new Exception(
+                    "Server error: HTTP " + responseCode
+            );
+        }
+
+
+        // Read the translation returned by our Python backend.
+        JSONObject jsonResponse = getJsonObject(connection);
+
+        return jsonResponse.getString("translated_text");
+    }
+
+    @NonNull
+    private static JSONObject getJsonObject(HttpURLConnection connection) throws IOException, JSONException {
+        StringBuilder response = new StringBuilder();
+
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(
+                        connection.getInputStream(),
+                        StandardCharsets.UTF_8
+                )
+        )) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+            }
+        }
+
+        return new JSONObject(response.toString());
+    }
 
 
     // Check whether the installed TTS engine supports a language.

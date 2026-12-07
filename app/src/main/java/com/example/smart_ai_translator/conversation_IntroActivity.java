@@ -35,9 +35,7 @@ public class conversation_IntroActivity extends AppCompatActivity {
                 findViewById(R.id.btn_skip_intro);
 
         // BACK: Return to Voice Introduction.
-        btnBackConversation.setOnClickListener(v -> {
-            finish();
-        });
+        btnBackConversation.setOnClickListener(v -> finish());
 
         // NEXT: Open Home (existing behavior).
         btnNextConversation.setOnClickListener(v -> {

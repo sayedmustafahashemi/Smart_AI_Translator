@@ -36,7 +36,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".text_tranlationIntroActivity"
+            android:name=".text_translationIntroActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

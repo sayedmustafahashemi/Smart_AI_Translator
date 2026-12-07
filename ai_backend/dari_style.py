@@ -103,6 +103,14 @@ def refine_dari(text, original_text, source_language):
         text
     )
 
+    # Convert the informal verb "داره" into formal written Dari.
+    text = re.sub(
+        r"(?<!\w)داره(?!\w)",
+        "دارد",
+        text
+    )
+
+
     text = re.sub(
         r"(?<!\w)(?:میکنه|می‌کنه|می کنه)(?!\w)",
         "می‌کند",

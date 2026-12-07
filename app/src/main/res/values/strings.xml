@@ -6,6 +6,18 @@
     <string name="app_title">Smart AI Translator</string>
 
     <string name="app_description">Break language barriers with smart translation for English, Dari, and Pashto with AI-pweored assistance.</string>
+    <string name="next">Next →</string>
+    <string name="back">Back</string>
+    <string name="_1_take_a_clear_photo_of_written_text_10_2_extract_and_review_the_text_10_3_translate_it_into_your_language">1. Take a clear photo of written text.\n2. Extract and review the text.\n3. Translate it into your language.</string>
+    <string name="how_it_works">HOW IT WORKS</string>
+    <string name="capture_written_text_using_your_camera_and_translate_it_between_english_dari_and_pashto_with_ai_powered_assistance">Capture written text using your camera and translate it between English, Dari, and Pashto with AI-powered assistance.</string>
+    <string name="camera_translation">Camera Translation</string>
+    <string name="feature_03_camera_translation">FEATURE 03 / CAMERA TRANSLATION</string>
+    <string name="camera_translation_icon">Camera translation icon</string>
+    <string name="skip">Skip</string>
+    <string name="your_translation_will_appear_here">Your translation will appear here...</string>
+    <string name="translated_text">TRANSLATED TEXT</string>
+    <string name="translate_text">Translate Text</string>
 
 
 </resources>

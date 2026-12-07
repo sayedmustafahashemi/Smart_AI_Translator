@@ -1,5 +1,6 @@
 package com.example.smart_ai_translator;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -11,18 +12,11 @@ import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import java.text.DateFormat;
 import java.util.Date;
@@ -86,6 +80,7 @@ public class HistoryActivity extends AppCompatActivity {
         loadHistory();
     }
 
+    @SuppressLint("SetTextI18n")
     private void loadHistory() {
 
         // Remove previously displayed records.

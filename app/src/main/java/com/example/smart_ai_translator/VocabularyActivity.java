@@ -1,6 +1,7 @@
 
 package com.example.smart_ai_translator;
 
+import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Color;
@@ -17,15 +18,18 @@ import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -34,13 +38,15 @@ import java.nio.charset.StandardCharsets;
 
 public class VocabularyActivity extends AppCompatActivity {
 
-    // XML controls.
-    private Button btnBack, btnSearch, btnSave;
+    private Button btnSearch;
+    private Button btnSave;
     private EditText editWord;
     private Spinner spinnerSource, spinnerTarget;
 
     private TextView txtStatus, txtOriginal, txtTranslation;
     private TextView txtGrammar, txtExample, txtSavedCount;
+
+
 
     private LinearLayout resultLayout, savedWordsLayout;
 
@@ -54,6 +60,7 @@ public class VocabularyActivity extends AppCompatActivity {
     private String currentTarget;
 
     // Android 17 local network permission.
+    @SuppressLint("SetTextI18n")
     private final ActivityResultLauncher<String> networkPermission =
             registerForActivityResult(
                     new ActivityResultContracts.RequestPermission(),
@@ -75,7 +82,8 @@ public class VocabularyActivity extends AppCompatActivity {
         setContentView(R.layout.activity_vocabulary);
 
         // 1. Connect Java with the existing XML.
-        btnBack = findViewById(R.id.btn_vocab_back);
+        // XML controls.
+        Button btnBack = findViewById(R.id.btn_vocab_back);
         btnSearch = findViewById(R.id.btn_vocab_search);
         btnSave = findViewById(R.id.btn_vocab_save);
 
@@ -113,46 +121,7 @@ public class VocabularyActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
 
         // 4. Configure supported languages.
-        String[] languages = {"English", "Dari", "Pashto"};
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
-                this,
-                android.R.layout.simple_spinner_item,
-                languages
-        ) {
-            @Override
-            public View getView(
-                    int position,
-                    View convertView,
-                    ViewGroup parent
-            ) {
-                TextView textView = (TextView) super.getView(
-                        position, convertView, parent
-                );
-                textView.setTextColor(Color.WHITE);
-                return textView;
-            }
-
-            @Override
-            public View getDropDownView(
-                    int position,
-                    View convertView,
-                    ViewGroup parent
-            ) {
-                TextView textView = (TextView) super.getDropDownView(
-                        position, convertView, parent
-                );
-                textView.setTextColor(Color.WHITE);
-                textView.setBackgroundColor(
-                        Color.parseColor("#162238")
-                );
-                return textView;
-            }
-        };
-
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
-        );
+        ArrayAdapter<String> adapter = getStringArrayAdapter();
 
         spinnerSource.setAdapter(adapter);
         spinnerTarget.setAdapter(adapter);
@@ -186,10 +155,59 @@ public class VocabularyActivity extends AppCompatActivity {
         );
     }
 
+    @NonNull
+    private ArrayAdapter<String> getStringArrayAdapter() {
+        String[] languages = {"English", "Dari", "Pashto"};
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                languages
+        ) {
+            @NonNull
+            @Override
+            public View getView(
+                    int position,
+                    View convertView,
+                    @NonNull ViewGroup parent
+            ) {
+                TextView textView = (TextView) super.getView(
+                        position, convertView, parent
+                );
+                textView.setTextColor(Color.WHITE);
+                return textView;
+            }
+
+            @Override
+            public View getDropDownView(
+                    int position,
+                    View convertView,
+                    @NonNull ViewGroup parent
+            ) {
+                TextView textView = (TextView) super.getDropDownView(
+                        position, convertView, parent
+                );
+                textView.setTextColor(Color.WHITE);
+                textView.setBackgroundColor(
+                        Color.parseColor("#162238")
+                );
+                return textView;
+            }
+        };
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+        return adapter;
+    }
+
     // ----------------------------------------
     // SEARCH WORD USING OUR EXISTING AI
     // ----------------------------------------
+    @SuppressLint("SetTextI18n")
     private void searchVocabulary() {
+
+
 
         String word = editWord.getText().toString().trim();
 
@@ -234,10 +252,11 @@ public class VocabularyActivity extends AppCompatActivity {
             HttpURLConnection connection = null;
 
             try {
-                // Same backend as Text Translation.
+
                 URL url = new URL(
-                        "http://10.0.2.2:8000/translate"
+                        "http://10.0.2.2:8000/vocabulary-details"
                 );
+
 
                 connection =
                         (HttpURLConnection) url.openConnection();
@@ -271,41 +290,16 @@ public class VocabularyActivity extends AppCompatActivity {
                     );
                 }
 
-                int responseCode = connection.getResponseCode();
 
-                if (responseCode != 200) {
-                    throw new Exception(
-                            "Server returned HTTP " + responseCode
-                    );
-                }
+                JSONObject result = getVocabularyResult(connection);
 
-                // Read the translation response.
-                StringBuilder response = new StringBuilder();
+                String translatedWord = result.getString("translated_text").trim();
 
-                try (BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(
-                                connection.getInputStream(),
-                                StandardCharsets.UTF_8
-                        )
-                )) {
-                    String line;
+                String wordType = readOptionalField(result, "word_type");
+                String grammarNotes = readOptionalField(result, "grammar_notes");
+                String exampleSentence = readOptionalField(result, "example_sentence");
+                String exampleTranslation = readOptionalField(result, "example_translation");
 
-                    while ((line = reader.readLine()) != null) {
-                        response.append(line);
-                    }
-                }
-
-                JSONObject result = new JSONObject(
-                        response.toString()
-                );
-
-                String translatedWord = result.getString(
-                        "translated_text"
-                ).trim();
-
-                if (translatedWord.isEmpty()) {
-                    throw new Exception("Empty translation received.");
-                }
 
                 // Android views must update on the UI thread.
                 runOnUiThread(() -> {
@@ -318,7 +312,51 @@ public class VocabularyActivity extends AppCompatActivity {
                     txtOriginal.setText(word);
                     txtTranslation.setText(translatedWord);
 
+// Display grammatical information.
+                    StringBuilder grammarText = new StringBuilder();
+
+                    if (!wordType.isEmpty()) {
+                        grammarText.append("Word type: ").append(wordType);
+                    }
+
+                    if (!grammarNotes.isEmpty()) {
+                        if (grammarText.length() > 0) {
+                            grammarText.append("\n\n");
+                        }
+                        grammarText.append(grammarNotes);
+                    }
+
+                    txtGrammar.setText(grammarText);
+                    txtGrammar.setVisibility(
+                            grammarText.length() > 0 ? View.VISIBLE : View.GONE
+                    );
+
+// Display example sentence and its translation.
+                    StringBuilder exampleText = new StringBuilder();
+
+                    if (!exampleSentence.isEmpty()) {
+                        exampleText.append("Example: ").append(exampleSentence);
+                    }
+
+                    if (!exampleTranslation.isEmpty()) {
+                        if (exampleText.length() > 0) {
+                            exampleText.append("\n\n");
+                        }
+                        exampleText.append("Translation: ")
+                                .append(exampleTranslation);
+                    }
+
+                    txtExample.setText(exampleText);
+                    txtExample.setVisibility(
+                            exampleText.length() > 0 ? View.VISIBLE : View.GONE
+                    );
+
                     resultLayout.setVisibility(View.VISIBLE);
+
+
+
+
+
 
                     btnSave.setEnabled(true);
                     btnSearch.setEnabled(true);
@@ -348,9 +386,49 @@ public class VocabularyActivity extends AppCompatActivity {
         }).start();
     }
 
+
+    @NonNull
+    private static JSONObject getVocabularyResult(
+            HttpURLConnection connection
+    ) throws Exception {
+
+        int responseCode = connection.getResponseCode();
+
+        if (responseCode != HttpURLConnection.HTTP_OK) {
+            throw new IOException(
+                    "Server returned HTTP " + responseCode
+            );
+        }
+
+        JSONObject result = getJsonObject(connection);
+
+        String translation = result.optString(
+                "translated_text", ""
+        ).trim();
+
+        if (translation.isEmpty()) {
+            throw new IOException("Empty translation received.");
+        }
+
+        return result;
+    }
+
+    private static String readOptionalField(
+            JSONObject result,
+            String key
+    ) {
+        if (result.isNull(key)) {
+            return "";
+        }
+
+        return result.optString(key, "").trim();
+    }
+
+
     // ----------------------------------------
     // REVIEW AND SAVE WORD TO SQLITE
     // ----------------------------------------
+    @SuppressLint("SetTextI18n")
     private void reviewAndSaveWord() {
 
         if (currentTranslation == null) {
@@ -428,6 +506,7 @@ public class VocabularyActivity extends AppCompatActivity {
     // ----------------------------------------
     // DISPLAY SAVED VOCABULARY
     // ----------------------------------------
+    @SuppressLint("SetTextI18n")
     private void refreshSavedWords() {
 
 
@@ -650,42 +729,7 @@ public class VocabularyActivity extends AppCompatActivity {
                                     );
                                 }
 
-                                if (connection.getResponseCode() != 200) {
-                                    throw new Exception(
-                                            "Backend translation failed"
-                                    );
-                                }
-
-                                StringBuilder response = new StringBuilder();
-
-                                try (BufferedReader reader =
-                                             new BufferedReader(
-                                                     new InputStreamReader(
-                                                             connection.getInputStream(),
-                                                             StandardCharsets.UTF_8
-                                                     )
-                                             )) {
-
-                                    String line;
-
-                                    while ((line = reader.readLine()) != null) {
-                                        response.append(line);
-                                    }
-                                }
-
-                                JSONObject result = new JSONObject(
-                                        response.toString()
-                                );
-
-                                String newMeaning = result.getString(
-                                        "translated_text"
-                                ).trim();
-
-                                if (newMeaning.isEmpty()) {
-                                    throw new Exception(
-                                            "Empty translation received"
-                                    );
-                                }
+                                String newMeaning = getString(connection);
 
                                 // Show the new meaning in the Edit popup.
                                 runOnUiThread(() -> {
@@ -825,30 +869,27 @@ public class VocabularyActivity extends AppCompatActivity {
                 );
 
 // Ask for confirmation before deleting.
-                btnDelete.setOnClickListener(v -> {
+                btnDelete.setOnClickListener(v -> new AlertDialog.Builder(VocabularyActivity.this)
+                        .setTitle("Delete vocabulary?")
+                        .setMessage(
+                                "Are you sure you want to delete this word?"
+                        )
+                        .setNegativeButton("Cancel", null)
+                        .setPositiveButton("Delete", (dialog, which) -> {
 
-                    new AlertDialog.Builder(VocabularyActivity.this)
-                            .setTitle("Delete vocabulary?")
-                            .setMessage(
-                                    "Are you sure you want to delete this word?"
-                            )
-                            .setNegativeButton("Cancel", null)
-                            .setPositiveButton("Delete", (dialog, which) -> {
+                            // Delete the selected record from SQLite.
+                            boolean deleted = dbHelper.deleteWord(wordId);
 
-                                // Delete the selected record from SQLite.
-                                boolean deleted = dbHelper.deleteWord(wordId);
+                            if (deleted) {
+                                txtStatus.setText("Word deleted successfully.");
 
-                                if (deleted) {
-                                    txtStatus.setText("Word deleted successfully.");
-
-                                    // Refresh the list and word count.
-                                    refreshSavedWords();
-                                } else {
-                                    txtStatus.setText("Could not delete the word.");
-                                }
-                            })
-                            .show();
-                });
+                                // Refresh the list and word count.
+                                refreshSavedWords();
+                            } else {
+                                txtStatus.setText("Could not delete the word.");
+                            }
+                        })
+                        .show());
 
 // Display the Delete button under the saved word.
                 entry.addView(btnDelete);
@@ -857,6 +898,52 @@ public class VocabularyActivity extends AppCompatActivity {
                 savedWordsLayout.addView(entry);
             }
         }
+    }
+
+    @NonNull
+    private static String getString(HttpURLConnection connection) throws Exception {
+        if (connection.getResponseCode() != 200) {
+            throw new Exception(
+                    "Backend translation failed"
+            );
+        }
+
+        JSONObject result = getJsonObject(connection);
+
+        String newMeaning = result.getString(
+                "translated_text"
+        ).trim();
+
+        if (newMeaning.isEmpty()) {
+            throw new Exception(
+                    "Empty translation received"
+            );
+        }
+        return newMeaning;
+    }
+
+    @NonNull
+    private static JSONObject getJsonObject(HttpURLConnection connection) throws IOException, JSONException {
+        StringBuilder response = new StringBuilder();
+
+        try (BufferedReader reader =
+                     new BufferedReader(
+                             new InputStreamReader(
+                                     connection.getInputStream(),
+                                     StandardCharsets.UTF_8
+                             )
+                     )) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+            }
+        }
+
+        return new JSONObject(
+                response.toString()
+        );
     }
 
     // Reusable TextView for saved words.

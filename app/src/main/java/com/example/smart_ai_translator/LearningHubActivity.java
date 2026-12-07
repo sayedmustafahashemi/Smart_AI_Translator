@@ -14,13 +14,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class LearningHubActivity extends AppCompatActivity {
 
-    // Dashboard navigation.
-    private Button btnLearningBack;
-
     // Dashboard statistics.
     private TextView txtWordsCount;
-    private TextView txtQuizCount;
-    private TextView txtLessonsCount;
 
     // Our existing Vocabulary SQLite database.
     private VocabularyDbHelper vocabularyDb;
@@ -35,19 +30,18 @@ public class LearningHubActivity extends AppCompatActivity {
         setContentView(R.layout.activity_learning_hub);
 
         // STEP 2: Connect Java to the XML elements.
-        btnLearningBack = findViewById(R.id.btn_learning_back);
+        // Dashboard navigation.
+        Button btnLearningBack = findViewById(R.id.btn_learning_back);
 
         txtWordsCount = findViewById(R.id.txt_words_count);
-        txtQuizCount = findViewById(R.id.txt_quiz_count);
-        txtLessonsCount = findViewById(R.id.txt_lessons_count);
+        TextView txtQuizCount = findViewById(R.id.txt_quiz_count);
+        TextView txtLessonsCount = findViewById(R.id.txt_lessons_count);
 
         // STEP 3: Initialize the existing vocabulary database.
         vocabularyDb = new VocabularyDbHelper(this);
 
         // STEP 4: Back button returns to Home.
-        btnLearningBack.setOnClickListener(v -> {
-            finish();
-        });
+        btnLearningBack.setOnClickListener(v -> finish());
 
         // STEP 5: Open Vocabulary Learning.
         findViewById(R.id.card_vocabulary).setOnClickListener(v -> {

@@ -28,7 +28,7 @@ public class MainActivity extends AppCompatActivity {
 
             Intent intent = new Intent(
                     MainActivity.this,
-                    text_tranlationIntroActivity.class
+                    text_translationIntroActivity.class
             );
 
             startActivity(intent);

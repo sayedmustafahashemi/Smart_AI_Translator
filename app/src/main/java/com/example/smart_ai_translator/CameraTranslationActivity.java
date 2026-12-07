@@ -1,17 +1,15 @@
 package com.example.smart_ai_translator;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 
-import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
 import android.content.ContentValues;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.view.View;
@@ -25,7 +23,6 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
 
 public class CameraTranslationActivity extends AppCompatActivity {
 
@@ -37,6 +34,7 @@ public class CameraTranslationActivity extends AppCompatActivity {
     private Uri pendingCameraUri;
 
     // Receive a full-resolution photo from Android's camera.
+    @SuppressLint("SetTextI18n")
     private final ActivityResultLauncher<Uri> cameraLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.TakePicture(),
@@ -45,7 +43,7 @@ public class CameraTranslationActivity extends AppCompatActivity {
                         if (success && pendingCameraUri != null) {
                             showSelectedImage(pendingCameraUri);
                         } else {
-                            // Remove the empty image entry if cancelled.
+                            // Remove the empty image entry if canceled.
                             if (pendingCameraUri != null) {
                                 getContentResolver().delete(
                                         pendingCameraUri, null, null
@@ -59,6 +57,7 @@ public class CameraTranslationActivity extends AppCompatActivity {
             );
 
     // Open the device's image picker.
+    @SuppressLint("SetTextI18n")
     private final ActivityResultLauncher<String> galleryLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.GetContent(),
@@ -97,40 +96,7 @@ public class CameraTranslationActivity extends AppCompatActivity {
         backButton.setOnClickListener(v -> finish());
 
         // Set up English, Dari and Pashto language selection.
-        String[] languages = {"English", "Dari", "Pashto"};
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
-                this,
-                android.R.layout.simple_spinner_item,
-                languages
-        ) {
-            @Override
-            public View getView(
-                    int position, View convertView, ViewGroup parent
-            ) {
-                TextView view = (TextView) super.getView(
-                        position, convertView, parent
-                );
-                view.setTextColor(Color.WHITE);
-                return view;
-            }
-
-            @Override
-            public View getDropDownView(
-                    int position, View convertView, ViewGroup parent
-            ) {
-                TextView view = (TextView) super.getDropDownView(
-                        position, convertView, parent
-                );
-                view.setTextColor(Color.WHITE);
-                view.setBackgroundColor(Color.parseColor("#162238"));
-                return view;
-            }
-        };
-
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
-        );
+        ArrayAdapter<String> adapter = getStringArrayAdapter();
 
         fromSpinner.setAdapter(adapter);
         toSpinner.setAdapter(adapter);
@@ -154,12 +120,51 @@ public class CameraTranslationActivity extends AppCompatActivity {
         takePhotoButton.setOnClickListener(v -> takePhoto());
 
         // CHOOSE IMAGE BUTTON
-        chooseImageButton.setOnClickListener(v -> {
-            galleryLauncher.launch("image/*");
-        });
+        chooseImageButton.setOnClickListener(v -> galleryLauncher.launch("image/*"));
+    }
+
+    @NonNull
+    private ArrayAdapter<String> getStringArrayAdapter() {
+        String[] languages = {"English", "Dari", "Pashto"};
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                languages
+        ) {
+            @NonNull
+            @Override
+            public View getView(
+                    int position, View convertView, @NonNull ViewGroup parent
+            ) {
+                TextView view = (TextView) super.getView(
+                        position, convertView, parent
+                );
+                view.setTextColor(Color.WHITE);
+                return view;
+            }
+
+            @Override
+            public View getDropDownView(
+                    int position, View convertView, @NonNull ViewGroup parent
+            ) {
+                TextView view = (TextView) super.getDropDownView(
+                        position, convertView, parent
+                );
+                view.setTextColor(Color.WHITE);
+                view.setBackgroundColor(Color.parseColor("#162238"));
+                return view;
+            }
+        };
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+        return adapter;
     }
 
     // Create a location where the camera saves its full-size image.
+    @SuppressLint("SetTextI18n")
     private void takePhoto() {
         try {
             ContentValues values = new ContentValues();
@@ -201,6 +206,7 @@ public class CameraTranslationActivity extends AppCompatActivity {
     }
 
     // Display an image captured by the camera or chosen from storage.
+    @SuppressLint("SetTextI18n")
     private void showSelectedImage(Uri uri) {
 
         selectedImageUri = uri;
@@ -221,7 +227,7 @@ public class CameraTranslationActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle outState) {
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
 
         if (pendingCameraUri != null) {

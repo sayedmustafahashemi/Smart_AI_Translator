@@ -1,6 +1,7 @@
 
 package com.example.smart_ai_translator;
 
+import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
@@ -17,14 +18,17 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -52,6 +56,7 @@ public class txt_translationActivity extends AppCompatActivity {
     private boolean hasValidTranslation = false;
 
 
+    @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -185,61 +190,7 @@ public class txt_translationActivity extends AppCompatActivity {
 
 
         // Define the three languages supported by our application.
-        String[] languages = {"English", "Dari", "Pashto"};
-
-        // Create the language spinner adapter with our dark theme colors.
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
-                this,
-                android.R.layout.simple_spinner_item,
-                languages
-        ) {
-
-            @Override
-            public View getView(
-                    int position,
-                    View convertView,
-                    ViewGroup parent
-            ) {
-
-                TextView textView = (TextView) super.getView(
-                        position, convertView, parent
-                );
-
-                textView.setTextColor(
-                        Color.parseColor("#F8FAFC")
-                );
-
-                return textView;
-            }
-
-            @Override
-            public View getDropDownView(
-                    int position,
-                    View convertView,
-                    ViewGroup parent
-            ) {
-
-                TextView textView = (TextView) super.getDropDownView(
-                        position, convertView, parent
-                );
-
-                textView.setTextColor(
-                        Color.parseColor("#F8FAFC")
-                );
-
-                textView.setBackgroundColor(
-                        Color.parseColor("#162238")
-                );
-
-                return textView;
-            }
-        };
-
-
-        // Apply the same adapter to both language spinners.
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
-        );
+        ArrayAdapter<String> adapter = getStringArrayAdapter();
 
         spinnerFrom.setAdapter(adapter);
         spinnerTo.setAdapter(adapter);
@@ -278,9 +229,7 @@ public class txt_translationActivity extends AppCompatActivity {
         );
 
 
-        btn_back_translation.setOnClickListener(v -> {
-            finish();
-        });
+        btn_back_translation.setOnClickListener(v -> finish());
 
 
         // Apply system bar insets to the root layout.
@@ -305,8 +254,70 @@ public class txt_translationActivity extends AppCompatActivity {
 
     } // End of onCreate()
 
+    @NonNull
+    private ArrayAdapter<String> getStringArrayAdapter() {
+        String[] languages = {"English", "Dari", "Pashto"};
+
+        // Create the language spinner adapter with our dark theme colors.
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                languages
+        ) {
+
+            @NonNull
+            @Override
+            public View getView(
+                    int position,
+                    View convertView,
+                    @NonNull ViewGroup parent
+            ) {
+
+                TextView textView = (TextView) super.getView(
+                        position, convertView, parent
+                );
+
+                textView.setTextColor(
+                        Color.parseColor("#F8FAFC")
+                );
+
+                return textView;
+            }
+
+            @Override
+            public View getDropDownView(
+                    int position,
+                    View convertView,
+                    @NonNull ViewGroup parent
+            ) {
+
+                TextView textView = (TextView) super.getDropDownView(
+                        position, convertView, parent
+                );
+
+                textView.setTextColor(
+                        Color.parseColor("#F8FAFC")
+                );
+
+                textView.setBackgroundColor(
+                        Color.parseColor("#162238")
+                );
+
+                return textView;
+            }
+        };
+
+
+        // Apply the same adapter to both language spinners.
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+        return adapter;
+    }
+
 
     // Send text to the Python FastAPI server and receive AI translation.
+    @SuppressLint("SetTextI18n")
     private void translateWithAI(
             String inputText,
             String fromLanguage,
@@ -365,42 +376,7 @@ public class txt_translationActivity extends AppCompatActivity {
 
 
                 // Check whether FastAPI returned a successful response.
-                int responseCode = connection.getResponseCode();
-
-                if (responseCode != 200) {
-                    throw new Exception(
-                            "Server error: HTTP " + responseCode
-                    );
-                }
-
-
-                // Read the translation response returned by FastAPI.
-                StringBuilder response = new StringBuilder();
-
-                try (BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(
-                                connection.getInputStream(),
-                                StandardCharsets.UTF_8
-                        )
-                )) {
-
-                    String line;
-
-                    while ((line = reader.readLine()) != null) {
-                        response.append(line);
-                    }
-
-                }
-
-
-                // Extract the translated text from the JSON response.
-                JSONObject jsonResponse = new JSONObject(
-                        response.toString()
-                );
-
-                String translatedText = jsonResponse.getString(
-                        "translated_text"
-                );
+                String translatedText = getString(connection);
 
 
                 // ============================================
@@ -490,5 +466,50 @@ public class txt_translationActivity extends AppCompatActivity {
         }).start();
 
     } // End of translateWithAI()
+
+    @NonNull
+    private static String getString(HttpURLConnection connection) throws Exception {
+        int responseCode = connection.getResponseCode();
+
+        if (responseCode != 200) {
+            throw new Exception(
+                    "Server error: HTTP " + responseCode
+            );
+        }
+
+
+        // Read the translation response returned by FastAPI.
+        JSONObject jsonResponse = getJsonObject(connection);
+
+        return jsonResponse.getString(
+                "translated_text"
+        );
+    }
+
+    @NonNull
+    private static JSONObject getJsonObject(HttpURLConnection connection) throws IOException, JSONException {
+        StringBuilder response = new StringBuilder();
+
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(
+                        connection.getInputStream(),
+                        StandardCharsets.UTF_8
+                )
+        )) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+            }
+
+        }
+
+
+        // Extract the translated text from the JSON response.
+        return new JSONObject(
+                response.toString()
+        );
+    }
 
 } // End of txt_translationActivity class

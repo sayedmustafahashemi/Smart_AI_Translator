@@ -30,9 +30,7 @@ public class Voice_translationIntroActivity extends AppCompatActivity {
         btnSkip = findViewById(R.id.btn_skip_intro);
 
         // BACK: Return to Text Translation introduction.
-        btnBackVoice.setOnClickListener(v -> {
-            finish();
-        });
+        btnBackVoice.setOnClickListener(v -> finish());
 
         // NEXT: Open Vocabulary Learning introduction.
         btnNextVoice.setOnClickListener(v -> {

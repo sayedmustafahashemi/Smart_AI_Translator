@@ -2,6 +2,7 @@ from fastapi import FastAPI     #defines the structure of information our API ac
 from pydantic import BaseModel   #- limits the language choices to English, Dari, and Pashto.
 from typing import Literal
 from translation_engine import translate_text
+from vocabulary_lexicon import find_vocabulary
 
 
 
@@ -47,5 +48,72 @@ def translate(request: TranslationRequest):
         "original_text": request.text,
         "translated_text": translated_text
     }
+
+
+# Vocabulary Grammar & Example Sentences
+# Step 1: Test with one verified English example.
+
+
+@app.post("/vocabulary-details")
+def vocabulary_details(request: TranslationRequest):
+
+    word = request.text.strip()
+
+    # 1. Check for empty input.
+    if not word:
+        return {
+            "status": "error",
+            "message": "Please enter a word."
+        }
+
+    # 2. Search our verified vocabulary lexicon.
+    entry = find_vocabulary(
+        word,
+        request.source_language
+    )
+
+    # 3. Use verified information when available.
+    if entry is not None:
+
+        verified_translation = entry["translations"].get(
+            request.target_language
+        )
+
+        if verified_translation is not None:
+
+            return {
+                "status": "success",
+                "original_text": word,
+                "translated_text": verified_translation,
+                "word_type": entry["word_type"],
+                "grammar_notes": entry["grammar_notes"],
+                "example_sentence": entry["example_sentence"],
+                "example_translation": (
+                    entry["example_translations"].get(
+                        request.target_language
+                    )
+                )
+            }
+
+    # 4. If no verified translation exists,
+    # use our existing NLLB AI model.
+    translated_word = translate_text(
+        word,
+        request.source_language,
+        request.target_language
+    )
+
+    # 5. Do not invent grammar information.
+    return {
+        "status": "success",
+        "original_text": word,
+        "translated_text": translated_word,
+        "word_type": None,
+        "grammar_notes": None,
+        "example_sentence": None,
+        "example_translation": None
+    }
+
+
 
 

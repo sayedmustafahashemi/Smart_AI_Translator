@@ -1,18 +1,15 @@
 package com.example.smart_ai_translator;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 
-import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import android.content.Intent;
+
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
-import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,7 +23,6 @@ import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONObject;
 
@@ -53,6 +49,7 @@ public class ConversationActivity extends AppCompatActivity {
     private boolean pendingPersonA;
 
     // Handle Android 17 local network permission.
+    @SuppressLint("SetTextI18n")
     private final ActivityResultLauncher<String> permissionLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.RequestPermission(),
@@ -103,17 +100,18 @@ public class ConversationActivity extends AppCompatActivity {
 
         String[] languages = {"English", "Dari", "Pashto"};
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_spinner_item,
                 languages
         ) {
 
+            @NonNull
             @Override
             public View getView(
                     int position,
                     View convertView,
-                    ViewGroup parent
+                    @NonNull ViewGroup parent
             ) {
                 TextView view = (TextView) super.getView(
                         position, convertView, parent
@@ -127,7 +125,7 @@ public class ConversationActivity extends AppCompatActivity {
             public View getDropDownView(
                     int position,
                     View convertView,
-                    ViewGroup parent
+                    @NonNull ViewGroup parent
             ) {
                 TextView view = (TextView) super.getDropDownView(
                         position, convertView, parent
@@ -174,6 +172,7 @@ public class ConversationActivity extends AppCompatActivity {
     // SEND A MESSAGE FOR TRANSLATION
     // -----------------------------------------
 
+    @SuppressLint("SetTextI18n")
     private void sendMessage(String message, boolean isPersonA) {
 
         // Prevent empty messages.
@@ -261,36 +260,7 @@ public class ConversationActivity extends AppCompatActivity {
                     );
                 }
 
-                int responseCode = connection.getResponseCode();
-
-                if (responseCode != 200) {
-                    throw new Exception(
-                            "Server error: HTTP " + responseCode
-                    );
-                }
-
-                // Read the AI translation.
-                StringBuilder response = new StringBuilder();
-
-                try (BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(
-                                connection.getInputStream(),
-                                StandardCharsets.UTF_8
-                        )
-                )) {
-
-                    String line;
-
-                    while ((line = reader.readLine()) != null) {
-                        response.append(line);
-                    }
-                }
-
-                JSONObject jsonResponse =
-                        new JSONObject(response.toString());
-
-                String translation =
-                        jsonResponse.getString("translated_text");
+                String translation = getString(connection);
 
                 // Update the conversation on the Android UI thread.
                 runOnUiThread(() -> {
@@ -339,6 +309,39 @@ public class ConversationActivity extends AppCompatActivity {
             }
 
         }).start();
+    }
+
+    @NonNull
+    private static String getString(HttpURLConnection connection) throws Exception {
+        int responseCode = connection.getResponseCode();
+
+        if (responseCode != 200) {
+            throw new Exception(
+                    "Server error: HTTP " + responseCode
+            );
+        }
+
+        // Read the AI translation.
+        StringBuilder response = new StringBuilder();
+
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(
+                        connection.getInputStream(),
+                        StandardCharsets.UTF_8
+                )
+        )) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+            }
+        }
+
+        JSONObject jsonResponse =
+                new JSONObject(response.toString());
+
+        return jsonResponse.getString("translated_text");
     }
 
     // -----------------------------------------

@@ -15,7 +15,7 @@
         android:layout_marginTop="16dp"
         android:layout_marginEnd="24dp"
         android:backgroundTint="#162238"
-        android:text="Skip"
+        android:text="@string/skip"
         android:textAllCaps="false"
         android:textColor="#38BDF8"
         android:textSize="14sp"
@@ -46,13 +46,13 @@
                 android:layout_marginTop="24dp"
                 android:src="@drawable/ic_camera"
                 app:tint="#38BDF8"
-                android:contentDescription="Camera translation icon" />
+                android:contentDescription="@string/camera_translation_icon" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="30dp"
-                android:text="FEATURE 03 / CAMERA TRANSLATION"
+                android:text="@string/feature_03_camera_translation"
                 android:textColor="#38BDF8"
                 android:textSize="13sp"
                 android:textStyle="bold"
@@ -63,7 +63,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="Camera Translation"
+                android:text="@string/camera_translation"
                 android:textColor="#F8FAFC"
                 android:textSize="30sp"
                 android:textStyle="bold"
@@ -74,7 +74,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Capture written text using your camera and translate it between English, Dari, and Pashto with AI-powered assistance."
+                android:text="@string/capture_written_text_using_your_camera_and_translate_it_between_english_dari_and_pashto_with_ai_powered_assistance"
                 android:textColor="#94A3B8"
                 android:textSize="16sp"
                 android:gravity="center"
@@ -91,7 +91,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="HOW IT WORKS"
+                    android:text="@string/how_it_works"
                     android:textColor="#38BDF8"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -100,7 +100,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:text="1. Take a clear photo of written text.&#10;2. Extract and review the text.&#10;3. Translate it into your language."
+                    android:text="@string/_1_take_a_clear_photo_of_written_text_10_2_extract_and_review_the_text_10_3_translate_it_into_your_language"
                     android:textColor="#F8FAFC"
                     android:textSize="15sp"
                     android:lineSpacingExtra="9dp" />
@@ -119,7 +119,7 @@
         android:layout_marginEnd="6dp"
         android:layout_marginBottom="55dp"
         android:backgroundTint="#162238"
-        android:text="Back"
+        android:text="@string/back"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         android:textSize="16sp"
@@ -135,7 +135,7 @@
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="55dp"
         android:backgroundTint="#3B82F6"
-        android:text="Next →"
+        android:text="@string/next"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         android:textSize="16sp"

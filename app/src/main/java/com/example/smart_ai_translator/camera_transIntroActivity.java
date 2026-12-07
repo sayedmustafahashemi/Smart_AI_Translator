@@ -28,9 +28,7 @@ public class camera_transIntroActivity extends AppCompatActivity {
         btnSkip = findViewById(R.id.btn_skip_intro);
 
         // BACK: Return to Voice Introduction.
-        btnBackCamera.setOnClickListener(v -> {
-            finish();
-        });
+        btnBackCamera.setOnClickListener(v -> finish());
 
         // NEXT: Open Vocabulary Learning Introduction.
         btnNextCamera.setOnClickListener(v -> {
