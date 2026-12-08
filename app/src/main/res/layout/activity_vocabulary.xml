@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -55,7 +56,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="BUILD YOUR KNOWLEDGE"
+                android:text="@string/build_your_knowledge"
                 android:textColor="#38BDF8"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -65,7 +66,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Learn new words."
+                android:text="@string/learn_new_words"
                 android:textColor="#F8FAFC"
                 android:textSize="28sp"
                 android:textStyle="bold" />
@@ -74,7 +75,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Discover meanings, understand grammar, and build your vocabulary in English, Dari, and Pashto."
+                android:text="@string/discover_meanings_understand_grammar_and_build_your_vocabulary_in_english_dari_and_pashto"
                 android:textColor="#94A3B8"
                 android:textSize="14sp"
                 android:lineSpacingExtra="4dp" />
@@ -91,7 +92,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="SEARCH VOCABULARY"
+                    android:text="@string/search_vocabulary"
                     android:textColor="#38BDF8"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -103,7 +104,7 @@
                     android:layout_marginTop="14dp"
                     android:background="#0B1220"
                     android:padding="12dp"
-                    android:hint="Enter a word or phrase..."
+                    android:hint="@string/enter_a_word_or_phrase"
                     android:inputType="text"
                     android:singleLine="true"
                     android:textColor="#F8FAFC"
@@ -128,7 +129,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="FROM"
+                            android:text="@string/from"
                             android:textColor="#94A3B8"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -151,7 +152,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="TO"
+                            android:text="@string/to"
                             android:textColor="#94A3B8"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -171,7 +172,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="16dp"
-                    android:text="Search Word"
+                    android:text="@string/search_word"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF"
                     android:textSize="15sp"
@@ -184,7 +185,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:gravity="center"
-                    android:text="Enter a word to begin learning."
+                    android:text="@string/enter_a_word_to_begin_learning"
                     android:textColor="#94A3B8"
                     android:textSize="12sp" />
 
@@ -208,7 +209,8 @@
                     android:text="WORD DETAILS"
                     android:textColor="#38BDF8"
                     android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText" />
 
                 <!-- Original word -->
                 <TextView
@@ -261,7 +263,8 @@
                     android:text="Save to My Vocabulary"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF"
-                    android:backgroundTint="#3B82F6" />
+                    android:backgroundTint="#3B82F6"
+                    tools:ignore="HardcodedText" />
 
             </LinearLayout>
 
@@ -273,7 +276,8 @@
                 android:text="My vocabulary"
                 android:textColor="#F8FAFC"
                 android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
 
             <TextView
                 android:id="@+id/txt_vocab_saved_count"
@@ -282,7 +286,8 @@
                 android:layout_marginTop="6dp"
                 android:text="0 saved words"
                 android:textColor="#94A3B8"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                tools:ignore="HardcodedText" />
 
             <!-- Saved words appear here -->
             <LinearLayout
@@ -298,7 +303,8 @@
                     android:id="@+id/txt_vocab_empty"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="No vocabulary saved yet. Search for a word and build your collection."
+
+                    android:text="@string/no_vocabulary_saved_yet_search_for_a_word_and_build_your_collection"
                     android:textColor="#94A3B8"
                     android:textSize="13sp"
                     android:gravity="center"

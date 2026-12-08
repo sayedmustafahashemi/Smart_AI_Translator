@@ -25,6 +25,30 @@ VOCABULARY_ENTRIES = {
 def find_vocabulary(word, source_language):
     """Find a reviewed entry for an exact vocabulary word."""
 
+    # Verified correction for the English noun "book".
+    if (
+        source_language == "English"
+        and word.strip().casefold() == "book"
+    ):
+        return {
+            "translations": {
+                "Dari": "کتاب",
+                "Pashto": "کتاب"
+            },
+            "word_type": "Noun",
+            "grammar_notes": (
+                "A noun names a person, place, thing, or idea. "
+                "A book is a collection of written or printed pages. "
+                "Plural: books."
+            ),
+            "example_sentence": "This book is interesting.",
+            "example_translations": {
+                "Dari": "این کتاب جالب است.",
+                "Pashto": "دا کتاب په زړه پورې دی."
+            }
+        }
+
+
     if not word or not source_language:
         return None
 

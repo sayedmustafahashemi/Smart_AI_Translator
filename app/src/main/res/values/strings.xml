@@ -18,6 +18,16 @@
     <string name="your_translation_will_appear_here">Your translation will appear here...</string>
     <string name="translated_text">TRANSLATED TEXT</string>
     <string name="translate_text">Translate Text</string>
+    <string name="no_vocabulary_saved_yet_search_for_a_word_and_build_your_collection">No vocabulary saved yet. Search for a word and build your collection.</string>
+    <string name="enter_a_word_to_begin_learning">Enter a word to begin learning.</string>
+    <string name="search_word">Search Word</string>
+    <string name="to">TO</string>
+    <string name="from">FROM</string>
+    <string name="enter_a_word_or_phrase">Enter a word or phrase...</string>
+    <string name="search_vocabulary">SEARCH VOCABULARY</string>
+    <string name="discover_meanings_understand_grammar_and_build_your_vocabulary_in_english_dari_and_pashto">Discover meanings, understand grammar, and build your vocabulary in English, Dari, and Pashto.</string>
+    <string name="learn_new_words">Learn new words.</string>
+    <string name="build_your_knowledge">BUILD YOUR KNOWLEDGE</string>
 
 
 </resources>

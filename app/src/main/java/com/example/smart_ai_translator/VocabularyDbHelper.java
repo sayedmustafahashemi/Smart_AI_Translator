@@ -170,32 +170,55 @@ public class VocabularyDbHelper extends SQLiteOpenHelper {
     // ----------------------------------------
     // UPDATE AN EXISTING VOCABULARY WORD
     // ----------------------------------------
+
     public boolean updateWord(
             long wordId,
             String sourceText,
             String translatedText
     ) {
 
-        // Prevent empty or invalid information.
-        if (wordId <= 0 ||
-                sourceText == null ||
-                translatedText == null ||
-                sourceText.trim().isEmpty() ||
-                translatedText.trim().isEmpty()) {
-
-            return false;
-        }
-
-        // Open our existing SQLite database.
         SQLiteDatabase db = getWritableDatabase();
 
-        // Prepare only the fields we want to change.
+        // Read the original saved word before updating.
+        String oldWord;
+
+        try (Cursor cursor = db.query(
+                TABLE_VOCABULARY,
+                new String[]{COL_SOURCE},
+                COL_ID + "=?",
+                new String[]{String.valueOf(wordId)},
+                null,
+                null,
+                null
+        )) {
+
+            if (!cursor.moveToFirst()) {
+                return false;
+            }
+
+            oldWord = cursor.getString(0);
+        }
+
         ContentValues values = new ContentValues();
 
-        values.put(COL_SOURCE, sourceText.trim());
-        values.put(COL_TRANSLATION, translatedText.trim());
+        // Update the word and its translation.
+        values.put(COL_SOURCE, sourceText);
+        values.put(COL_TRANSLATION, translatedText);
 
-        // Update the record matching this word's ID.
+        // If the original word changed, its previous
+        // grammar and examples may no longer be correct.
+        boolean wordChanged = !oldWord.trim()
+                .equalsIgnoreCase(sourceText.trim());
+
+        if (wordChanged) {
+
+            values.putNull(COL_WORD_TYPE);
+            values.putNull(COL_GRAMMAR);
+            values.putNull(COL_EXAMPLE);
+            values.putNull(COL_EXAMPLE_TRANSLATION);
+        }
+
+        // Update only the selected vocabulary record.
         int updatedRows = db.update(
                 TABLE_VOCABULARY,
                 values,
@@ -203,8 +226,44 @@ public class VocabularyDbHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(wordId)}
         );
 
-        // True means the database found and updated the word.
         return updatedRows > 0;
     }
+
+
+    public boolean updateWordWithDetails(
+            long wordId,
+            String sourceText,
+            String translatedText,
+            String wordType,
+            String grammarNotes,
+            String exampleSentence,
+            String exampleTranslation
+    ) {
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+
+        // Update the word and its translation.
+        values.put(COL_SOURCE, sourceText);
+        values.put(COL_TRANSLATION, translatedText);
+
+        // Update the learning information together.
+        values.put(COL_WORD_TYPE, wordType);
+        values.put(COL_GRAMMAR, grammarNotes);
+        values.put(COL_EXAMPLE, exampleSentence);
+        values.put(COL_EXAMPLE_TRANSLATION, exampleTranslation);
+
+        int updatedRows = db.update(
+                TABLE_VOCABULARY,
+                values,
+                COL_ID + "=?",
+                new String[]{String.valueOf(wordId)}
+        );
+
+        return updatedRows > 0;
+    }
+
+
+
 
 }

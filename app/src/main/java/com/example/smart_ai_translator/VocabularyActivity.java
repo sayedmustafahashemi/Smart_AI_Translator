@@ -59,6 +59,12 @@ public class VocabularyActivity extends AppCompatActivity {
     private String currentSource;
     private String currentTarget;
 
+    private String currentWordType;
+    private String currentGrammarNotes;
+    private String currentExampleSentence;
+    private String currentExampleTranslation;
+
+
     // Android 17 local network permission.
     @SuppressLint("SetTextI18n")
     private final ActivityResultLauncher<String> networkPermission =
@@ -243,8 +249,17 @@ public class VocabularyActivity extends AppCompatActivity {
         btnSave.setEnabled(false);
         resultLayout.setVisibility(View.GONE);
 
+
         currentTranslation = null;
+
+// Clear grammar information from the previous search.
+        currentWordType = null;
+        currentGrammarNotes = null;
+        currentExampleSentence = null;
+        currentExampleTranslation = null;
+
         txtStatus.setText("Translating with AI...");
+
 
         // Network requests must not run on the UI thread.
         new Thread(() -> {
@@ -308,6 +323,13 @@ public class VocabularyActivity extends AppCompatActivity {
                     currentTranslation = translatedWord;
                     currentSource = source;
                     currentTarget = target;
+
+
+                    currentWordType = wordType;
+                    currentGrammarNotes = grammarNotes;
+                    currentExampleSentence = exampleSentence;
+                    currentExampleTranslation = exampleTranslation;
+
 
                     txtOriginal.setText(word);
                     txtTranslation.setText(translatedWord);
@@ -467,16 +489,19 @@ public class VocabularyActivity extends AppCompatActivity {
                     }
 
                     try {
+
                         long savedId = dbHelper.saveWord(
                                 currentWord,
                                 correctedTranslation,
                                 currentSource,
                                 currentTarget,
-                                null, // Word type: later
-                                null, // Grammar: later
-                                null, // Example sentence: later
-                                null  // Example translation: later
+                                currentWordType,
+                                currentGrammarNotes,
+                                currentExampleSentence,
+                                currentExampleTranslation
                         );
+
+
 
                         if (savedId == -1) {
                             throw new Exception("Database insert failed.");
@@ -592,6 +617,70 @@ public class VocabularyActivity extends AppCompatActivity {
                 ));
 
 
+                String savedWordType = cursor.getString(
+                        cursor.getColumnIndexOrThrow(
+                                VocabularyDbHelper.COL_WORD_TYPE
+                        )
+                );
+
+                String savedGrammar = cursor.getString(
+                        cursor.getColumnIndexOrThrow(
+                                VocabularyDbHelper.COL_GRAMMAR
+                        )
+                );
+
+                String savedExample = cursor.getString(
+                        cursor.getColumnIndexOrThrow(
+                                VocabularyDbHelper.COL_EXAMPLE
+                        )
+                );
+
+                String savedExampleTranslation = cursor.getString(
+                        cursor.getColumnIndexOrThrow(
+                                VocabularyDbHelper.COL_EXAMPLE_TRANSLATION
+                        )
+                );
+
+// Display word type.
+                if (savedWordType != null && !savedWordType.isEmpty()) {
+                    entry.addView(createText(
+                            "Word type: " + savedWordType,
+                            "#38BDF8",
+                            13
+                    ));
+                }
+
+// Display grammar explanation.
+                if (savedGrammar != null && !savedGrammar.isEmpty()) {
+                    entry.addView(createText(
+                            savedGrammar,
+                            "#94A3B8",
+                            13
+                    ));
+                }
+
+// Display original example sentence.
+                if (savedExample != null && !savedExample.isEmpty()) {
+                    entry.addView(createText(
+                            "Example: " + savedExample,
+                            "#F8FAFC",
+                            13
+                    ));
+                }
+
+// Display translated example sentence.
+                if (savedExampleTranslation != null &&
+                        !savedExampleTranslation.isEmpty()) {
+
+                    entry.addView(createText(
+                            savedExampleTranslation,
+                            "#38BDF8",
+                            13
+                    ));
+                }
+
+
+
 // ----------------------------------------
 // EDIT SAVED VOCABULARY
 // ----------------------------------------
@@ -675,6 +764,12 @@ public class VocabularyActivity extends AppCompatActivity {
 
                     // Add the new button below the translation field.
                     editLayout.addView(btnRetranslate);
+
+
+                    // Keep the latest vocabulary details from FastAPI.
+                    final String[] fetchedWord = {null};
+                    final String[] fetchedDetails = new String[4];
+
 
                     btnRetranslate.setOnClickListener(v2 -> {
 
