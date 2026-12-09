@@ -44,7 +44,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true"
-        android:scrollbars="none">
+        android:scrollbars="none"/>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -279,6 +279,10 @@
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
 
+
+
+
+            <!-- Number of saved vocabulary words -->
             <TextView
                 android:id="@+id/txt_vocab_saved_count"
                 android:layout_width="match_parent"
@@ -286,10 +290,25 @@
                 android:layout_marginTop="6dp"
                 android:text="0 saved words"
                 android:textColor="#94A3B8"
-                android:textSize="12sp"
-                tools:ignore="HardcodedText" />
+                android:textSize="12sp" />
 
-            <!-- Saved words appear here -->
+            <!-- NEW: Open Vocabulary Practice -->
+            <Button
+                android:id="@+id/btn_vocab_practice"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="Practice My Vocabulary"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#3B82F6" />
+
+            <!-- SAVED WORDS LIST -->
+
+        </LinearLayout>
+
+
+    <!-- Saved words appear here -->
             <LinearLayout
                 android:id="@+id/layout_saved_words"
                 android:layout_width="match_parent"
@@ -314,6 +333,5 @@
 
         </LinearLayout>
 
-    </ScrollView>
 
-</LinearLayout>
+

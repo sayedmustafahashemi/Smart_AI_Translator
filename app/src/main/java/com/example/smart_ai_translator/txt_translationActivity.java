@@ -3,6 +3,7 @@ package com.example.smart_ai_translator;
 
 import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
+import androidx.appcompat.app.AlertDialog;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -56,6 +57,32 @@ public class txt_translationActivity extends AppCompatActivity {
     private boolean hasValidTranslation = false;
 
 
+    // Learning controls from our translation XML.
+    private Button btnLearnWord;
+    private View learningLayout;
+
+
+    private TextView txtLearnDetails;
+    private Button btnSaveLearnedWord;
+
+    // Remember the last successfully translated input.
+    private String lastTranslatedWord;
+    private String lastSourceLanguage;
+    private String lastTargetLanguage;
+
+
+    // Store the vocabulary details returned by FastAPI.
+    private JSONObject learningResponse;
+
+    // Remember which word and language pair the details belong to.
+    private String learningWord;
+    private String learningSource;
+    private String learningTarget;
+
+
+
+
+
     @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +101,31 @@ public class txt_translationActivity extends AppCompatActivity {
         edit_input_text = findViewById(R.id.edit_input_text);
         btn_translate = findViewById(R.id.btn_translate);
         txt_translation_result = findViewById(R.id.txt_translation_result);
+
+        // Connect the vocabulary learning section.
+        btnLearnWord = findViewById(R.id.btn_learn_word);
+        learningLayout = findViewById(R.id.layout_word_learning);
+
+
+        txtLearnDetails = findViewById(R.id.txt_learn_word_details);
+        btnSaveLearnedWord = findViewById(R.id.btn_save_learned_word);
+
+// We will connect saving after testing the learning details.
+        btnSaveLearnedWord.setVisibility(View.GONE);
+
+// Retrieve vocabulary information when clicked.
+        btnLearnWord.setOnClickListener(v -> loadWordLearning());
+
+
+        // Save reviewed vocabulary details to our existing SQLite database.
+        btnSaveLearnedWord.setOnClickListener(v -> saveLearnedWord());
+
+
+
+        // Keep learning hidden until translation succeeds.
+        btnLearnWord.setVisibility(View.GONE);
+        learningLayout.setVisibility(View.GONE);
+
 
 // Connect the Copy and Clear buttons to our XML layout.
         Button btn_copy_translation = findViewById(R.id.btn_copy_translation);
@@ -97,6 +149,23 @@ public class txt_translationActivity extends AppCompatActivity {
 
             // Prevent copying the placeholder.
             hasValidTranslation = false;
+
+            learningResponse = null;
+            btnSaveLearnedWord.setVisibility(View.GONE);
+
+            lastTranslatedWord = null;
+
+
+            // Hide the learning section when clearing translation.
+            btnLearnWord.setVisibility(View.GONE);
+            learningLayout.setVisibility(View.GONE);
+
+
+
+            // Hide previous learning information.
+            btnLearnWord.setVisibility(View.GONE);
+            learningLayout.setVisibility(View.GONE);
+
 
             // Existing SQLite history is NOT deleted.
         });
@@ -325,6 +394,13 @@ public class txt_translationActivity extends AppCompatActivity {
     ) {
 // A new translation request has started.
         hasValidTranslation = false;
+
+        lastTranslatedWord = null;
+        learningResponse = null;
+
+        btnLearnWord.setVisibility(View.GONE);
+        learningLayout.setVisibility(View.GONE);
+        btnSaveLearnedWord.setVisibility(View.GONE);
         // Show loading text and disable repeated Translate clicks.
         btn_translate.setEnabled(false);
         txt_translation_result.setText("Translating with AI...");
@@ -428,6 +504,33 @@ public class txt_translationActivity extends AppCompatActivity {
                     // The AI returned a valid translation, so copying is allowed.
                     hasValidTranslation = true;
 
+                    lastTranslatedWord = inputText;
+                    lastSourceLanguage = fromLanguage;
+                    lastTargetLanguage = toLanguage;
+
+
+
+                    // Learning is available for single English words.
+                    boolean canLearn =
+                            fromLanguage.equals("English")
+                                    && !toLanguage.equals("English")
+                                    && inputText.matches("[A-Za-z]+")
+                                    && inputText.equals(
+                                    edit_input_text.getText()
+                                            .toString().trim()
+                            )
+                                    && fromLanguage.equals(
+                                    spinnerFrom.getSelectedItem().toString()
+                            )
+                                    && toLanguage.equals(
+                                    spinnerTo.getSelectedItem().toString()
+                            );
+
+                    btnLearnWord.setVisibility(
+                            canLearn ? View.VISIBLE : View.GONE
+                    );
+
+
                     // Warn only if the translation could not be saved.
                     if (!finalHistorySaved) {
                         Toast.makeText(
@@ -511,5 +614,356 @@ public class txt_translationActivity extends AppCompatActivity {
                 response.toString()
         );
     }
+
+    private void loadWordLearning() {
+
+        String word = edit_input_text.getText().toString().trim();
+
+        String source = spinnerFrom.getSelectedItem().toString();
+        String target = spinnerTo.getSelectedItem().toString();
+
+        // Only support a successfully translated English word.
+        if (!hasValidTranslation
+                || lastTranslatedWord == null
+                || !word.equals(lastTranslatedWord)
+                || !source.equals(lastSourceLanguage)
+                || !target.equals(lastTargetLanguage)
+                || !source.equals("English")
+                || !word.matches("[A-Za-z]+")) {
+
+            Toast.makeText(
+                    this,
+                    "Translate an English word first.",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+        learningResponse = null;
+        btnLearnWord.setEnabled(false);
+        learningLayout.setVisibility(View.VISIBLE);
+        btnSaveLearnedWord.setVisibility(View.GONE);
+
+        txtLearnDetails.setText("Loading learning information...");
+
+        // Do not block Android's main thread.
+        new Thread(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+
+                URL url = new URL(
+                        "http://10.0.2.2:8000/vocabulary-details"
+                );
+
+                connection = (HttpURLConnection) url.openConnection();
+
+                connection.setRequestMethod("POST");
+                connection.setDoOutput(true);
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(60000);
+
+                connection.setRequestProperty(
+                        "Content-Type",
+                        "application/json; charset=UTF-8"
+                );
+
+                JSONObject request = new JSONObject();
+
+                request.put("text", word);
+                request.put("source_language", source);
+                request.put("target_language", target);
+
+                try (OutputStream output = connection.getOutputStream()) {
+                    output.write(
+                            request.toString().getBytes(
+                                    StandardCharsets.UTF_8
+                            )
+                    );
+                }
+
+                if (connection.getResponseCode() != 200) {
+                    throw new IOException("Vocabulary request failed.");
+                }
+
+                JSONObject result = getJsonObject(connection);
+
+                if (!"success".equals(result.optString("status"))) {
+                    throw new IOException("Vocabulary lookup failed.");
+                }
+
+                String meaning =
+                        result.optString("translated_text", "");
+
+                String wordType = result.isNull("word_type")
+                        ? "" : result.optString("word_type", "");
+
+                String grammar = result.isNull("grammar_notes")
+                        ? "" : result.optString("grammar_notes", "");
+
+                String example = result.isNull("example_sentence")
+                        ? "" : result.optString("example_sentence", "");
+
+                String exampleTranslation =
+                        result.isNull("example_translation")
+                                ? "" : result.optString("example_translation", "");
+
+                StringBuilder details = new StringBuilder();
+
+                details.append("Vocabulary meaning: ")
+                        .append(meaning);
+
+                if (!wordType.isEmpty()) {
+                    details.append("\n\nWord type: ")
+                            .append(wordType);
+                }
+
+                if (!grammar.isEmpty()) {
+                    details.append("\n\nGrammar:\n")
+                            .append(grammar);
+                }
+
+                if (!example.isEmpty()) {
+                    details.append("\n\nExample:\n")
+                            .append(example);
+                }
+
+                if (!exampleTranslation.isEmpty()) {
+                    details.append("\n\nTranslation:\n")
+                            .append(exampleTranslation);
+                }
+
+                runOnUiThread(() -> {
+
+                    // Don't display an outdated response.
+                    if (lastTranslatedWord == null
+                            || !word.equals(lastTranslatedWord)
+                            || !word.equals(
+                            edit_input_text.getText().toString().trim()
+                    )
+                            || !source.equals(
+                            spinnerFrom.getSelectedItem().toString()
+                    )
+                            || !target.equals(
+                            spinnerTo.getSelectedItem().toString()
+                    )) {
+                        learningLayout.setVisibility(View.GONE);
+                        btnLearnWord.setEnabled(true);
+                        return;
+                    }
+
+
+                    // Keep the successful FastAPI response for saving.
+                    learningResponse = result;
+
+                    learningWord = word;
+                    learningSource = source;
+                    learningTarget = target;
+
+                    // Allow the user to review and save this vocabulary entry.
+                    btnSaveLearnedWord.setEnabled(true);
+                    btnSaveLearnedWord.setVisibility(View.VISIBLE);
+
+
+                    txtLearnDetails.setText(details.toString());
+                    btnLearnWord.setEnabled(true);
+                });
+
+            } catch (Exception e) {
+
+                runOnUiThread(() -> {
+                    txtLearnDetails.setText(
+                            "Could not load learning information. Check FastAPI."
+                    );
+                    btnLearnWord.setEnabled(true);
+                });
+
+            } finally {
+
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+
+        }).start();
+    }
+
+    // ----------------------------------------
+    // SAVE LEARNED WORD TO SQLITE
+    // ----------------------------------------
+    private void saveLearnedWord() {
+
+        String currentInput =
+                edit_input_text.getText().toString().trim();
+
+        String currentSource =
+                spinnerFrom.getSelectedItem().toString();
+
+        String currentTarget =
+                spinnerTo.getSelectedItem().toString();
+
+        // 1. Check that the learning information is still valid.
+        if (!hasValidTranslation
+                || learningResponse == null
+                || !currentInput.equals(learningWord)
+                || !currentInput.equals(lastTranslatedWord)
+                || !currentSource.equals(learningSource)
+                || !currentTarget.equals(learningTarget)) {
+
+            Toast.makeText(
+                    this,
+                    "Please translate and learn this word again.",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        // 2. Remember the exact vocabulary response.
+        final JSONObject response = learningResponse;
+        final String word = learningWord;
+        final String source = learningSource;
+        final String target = learningTarget;
+
+        String suggestedMeaning = response
+                .optString("translated_text", "").trim();
+
+        if (suggestedMeaning.isEmpty()) {
+            Toast.makeText(
+                    this,
+                    "No vocabulary meaning available.",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        // 3. Allow the user to review the translation.
+        EditText editMeaning = new EditText(this);
+
+        editMeaning.setText(suggestedMeaning);
+        editMeaning.setSelectAllOnFocus(true);
+        editMeaning.setTextDirection(
+                View.TEXT_DIRECTION_FIRST_STRONG
+        );
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Save to My Vocabulary")
+                .setMessage("Review the meaning before saving.")
+                .setView(editMeaning)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save", null)
+                .create();
+
+        dialog.setOnShowListener(unused -> {
+
+            dialog.getButton(
+                    AlertDialog.BUTTON_POSITIVE
+            ).setOnClickListener(v -> {
+
+                String correctedMeaning = editMeaning.getText()
+                        .toString().trim();
+
+                if (correctedMeaning.isEmpty()) {
+                    editMeaning.setError("Meaning cannot be empty");
+                    return;
+                }
+
+                // Avoid saving details belonging to an older word.
+                if (!hasValidTranslation
+                        || learningResponse != response
+                        || !word.equals(
+                        edit_input_text.getText().toString().trim()
+                )
+                        || !source.equals(
+                        spinnerFrom.getSelectedItem().toString()
+                )
+                        || !target.equals(
+                        spinnerTo.getSelectedItem().toString()
+                )) {
+
+                    Toast.makeText(
+                            this,
+                            "Translation changed. Learn the word again.",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    dialog.dismiss();
+                    return;
+                }
+
+                // 4. Read the grammar and examples.
+                String wordType = response.isNull("word_type")
+                        ? null : response.optString("word_type");
+
+                String grammar = response.isNull("grammar_notes")
+                        ? null : response.optString("grammar_notes");
+
+                String example = response.isNull("example_sentence")
+                        ? null : response.optString("example_sentence");
+
+                String exampleTranslation =
+                        response.isNull("example_translation")
+                                ? null : response.optString("example_translation");
+
+                // If the meaning changes, avoid attaching
+                // potentially unrelated grammar or examples.
+                if (!correctedMeaning.equals(suggestedMeaning)) {
+                    wordType = null;
+                    grammar = null;
+                    example = null;
+                    exampleTranslation = null;
+                }
+
+                // 5. Save using our existing SQLite helper.
+                VocabularyDbHelper db =
+                        new VocabularyDbHelper(this);
+
+                try {
+
+                    long savedId = db.saveWord(
+                            word,
+                            correctedMeaning,
+                            source,
+                            target,
+                            wordType,
+                            grammar,
+                            example,
+                            exampleTranslation
+                    );
+
+                    if (savedId == -1) {
+                        throw new Exception(
+                                "Database insertion failed"
+                        );
+                    }
+
+                    btnSaveLearnedWord.setEnabled(false);
+
+                    Toast.makeText(
+                            this,
+                            "Word saved to My Vocabulary!",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    dialog.dismiss();
+
+                } catch (Exception e) {
+
+                    Toast.makeText(
+                            this,
+                            "Could not save: " + e.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
+
+                } finally {
+                    db.close();
+                }
+            });
+        });
+
+        dialog.show();
+    }
+
+
 
 } // End of txt_translationActivity class

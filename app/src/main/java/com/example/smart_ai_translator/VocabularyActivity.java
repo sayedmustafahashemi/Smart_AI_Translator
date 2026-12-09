@@ -3,6 +3,7 @@ package com.example.smart_ai_translator;
 
 import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
+import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.os.Build;
@@ -109,6 +110,22 @@ public class VocabularyActivity extends AppCompatActivity {
 
         resultLayout = findViewById(R.id.layout_vocab_result);
         savedWordsLayout = findViewById(R.id.layout_saved_words);
+
+
+        // Connect the Practice button from activity_vocabulary.xml.
+        Button btnPractice = findViewById(R.id.btn_vocab_practice);
+
+        // Open the Flashcard Practice screen.
+        btnPractice.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    VocabularyActivity.this,
+                    VocabularyPracticeActivity.class
+            );
+
+            startActivity(intent);
+        });
+
 
         // 2. Open our vocabulary database.
         dbHelper = new VocabularyDbHelper(this);
@@ -782,6 +799,14 @@ public class VocabularyActivity extends AppCompatActivity {
                             return;
                         }
 
+
+                        // Clear old details before requesting a new word.
+                        fetchedWord[0] = null;
+
+                        for (int i = 0; i < fetchedDetails.length; i++) {
+                            fetchedDetails[i] = null;
+                        }
+
                         btnRetranslate.setEnabled(false);
                         btnRetranslate.setText("Translating...");
 
@@ -792,7 +817,7 @@ public class VocabularyActivity extends AppCompatActivity {
 
                             try {
                                 URL url = new URL(
-                                        "http://10.0.2.2:8000/translate"
+                                        "http://10.0.2.2:8000/vocabulary-details"
                                 );
 
                                 connection = (HttpURLConnection)
@@ -824,7 +849,26 @@ public class VocabularyActivity extends AppCompatActivity {
                                     );
                                 }
 
-                                String newMeaning = getString(connection);
+
+                                // Receive the complete vocabulary response.
+                                JSONObject result =
+                                        getVocabularyResult(connection);
+
+                                String newMeaning = result
+                                        .getString("translated_text").trim();
+
+                                String newWordType =
+                                        readOptionalField(result, "word_type");
+
+                                String newGrammar =
+                                        readOptionalField(result, "grammar_notes");
+
+                                String newExample =
+                                        readOptionalField(result, "example_sentence");
+
+                                String newExampleTranslation =
+                                        readOptionalField(result, "example_translation");
+
 
                                 // Show the new meaning in the Edit popup.
                                 runOnUiThread(() -> {
@@ -835,6 +879,15 @@ public class VocabularyActivity extends AppCompatActivity {
                                     )) {
                                         editTranslation.setText(newMeaning);
                                         editTranslation.setError(null);
+
+                                        // Remember which word these details belong to.
+                                        fetchedWord[0] = newWord;
+
+                                        fetchedDetails[0] = newWordType;
+                                        fetchedDetails[1] = newGrammar;
+                                        fetchedDetails[2] = newExample;
+                                        fetchedDetails[3] = newExampleTranslation;
+
                                     } else {
                                         editTranslation.setError(
                                                 "Word changed. Translate again."
@@ -912,12 +965,40 @@ public class VocabularyActivity extends AppCompatActivity {
                                 return;
                             }
 
-                            // Update the existing SQLite record.
-                            boolean updated = dbHelper.updateWord(
-                                    wordId,
-                                    newWord,
-                                    newTranslation
-                            );
+
+                            // Do not save while FastAPI is still responding.
+                            if (!btnRetranslate.isEnabled()) {
+                                editTranslation.setError(
+                                        "Wait for translation to finish."
+                                );
+                                return;
+                            }
+
+                            boolean updated;
+
+                            // Save all fresh learning information together.
+                            if (newWord.equals(fetchedWord[0])) {
+
+                                updated = dbHelper.updateWordWithDetails(
+                                        wordId,
+                                        newWord,
+                                        newTranslation,
+                                        fetchedDetails[0],
+                                        fetchedDetails[1],
+                                        fetchedDetails[2],
+                                        fetchedDetails[3]
+                                );
+
+                            } else {
+
+                                // Keep manual editing working.
+                                updated = dbHelper.updateWord(
+                                        wordId,
+                                        newWord,
+                                        newTranslation
+                                );
+                            }
+
 
                             if (updated) {
 

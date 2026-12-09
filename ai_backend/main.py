@@ -48,8 +48,53 @@ class TranslationRequest(BaseModel):
 # Keep our existing NLLB translation logic unchanged.
 # ---------------------------------------------------
 
+
 @app.post("/translate")
 def translate(request: TranslationRequest):
+
+    original_text = request.text
+    word = original_text.strip()
+
+    verified_translation = None
+
+    # 1. Check verified dictionary entries for single
+    # English words only, not sentences or idioms.
+    if (
+        request.source_language == "English"
+        and request.target_language in ("Dari", "Pashto")
+        and word.isascii()
+        and word.isalpha()
+    ):
+
+        entry = find_vocabulary(word, "English")
+
+        if entry is not None:
+            verified_translation = entry["translations"].get(
+                request.target_language
+            )
+
+    # 2. Prefer a verified translation when available.
+    if verified_translation is not None:
+        translated_text = verified_translation
+
+    else:
+        # 3. Keep our existing NLLB AI translation engine.
+        # This still handles sentences, idioms and other words.
+        translated_text = translate_text(
+            original_text,
+            request.source_language,
+            request.target_language
+        )
+
+    # 4. Preserve our existing Android response format.
+    return {
+        "status": "success",
+        "source_language": request.source_language,
+        "target_language": request.target_language,
+        "original_text": original_text,
+        "translated_text": translated_text
+    }
+
 
     translated_text = translate_text(
         request.text,
