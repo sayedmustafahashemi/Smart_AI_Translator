@@ -162,11 +162,42 @@
         </LinearLayout>
 
         <!-- TEXT INPUT -->
+
+        <!-- ORIGINAL TEXT HEADER AND SPEAKER -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="horizontal"
+            android:gravity="start|center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ORIGINAL TEXT"
+                android:textColor="#38BDF8"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btn_listen_original"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:padding="12dp"
+                android:src="@drawable/ic_action_listen"
+                app:tint="#CBD5E1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Listen to original text"
+                android:enabled="false" />
+
+        </LinearLayout>
+
         <EditText
             android:id="@+id/edit_input_text"
             android:layout_width="match_parent"
             android:layout_height="160dp"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="8dp"
             android:background="#162238"
             android:gravity="top|start"
             android:hint="Type your text here..."
@@ -223,14 +254,72 @@
                 android:textColor="#94A3B8"
                 android:textSize="16sp"
                 android:gravity="start"
-                android:textDirection="firstStrong" />
+                android:textDirection="firstStrong"/>
+
+
+            <!-- COMPACT TRANSLATION ACTION TOOLBAR -->
+            <LinearLayout
+                android:id="@+id/layout_translation_icon_actions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="start|center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <!-- COPY -->
+                <ImageButton
+                    android:id="@+id/btn_icon_copy"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_action_copy"
+                    app:tint="#CBD5E1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Copy translation" />
+
+                <!-- SAVE -->
+                <ImageButton
+                    android:id="@+id/btn_icon_save"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_action_bookmark"
+                    app:tint="#CBD5E1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Save to vocabulary" />
+
+                <!-- LISTEN -->
+                <ImageButton
+                    android:id="@+id/btn_icon_listen"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_action_listen"
+                    app:tint="#CBD5E1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Listen to translation" />
+
+                <!-- SHARE -->
+                <ImageButton
+                    android:id="@+id/btn_icon_share"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_action_share"
+                    app:tint="#CBD5E1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Share translation" />
+
+            </LinearLayout>
+
 
         </LinearLayout>
 
         <!-- NEW: COPY AND CLEAR BUTTONS -->
         <LinearLayout
             android:id="@+id/translation_actions"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:orientation="horizontal">
@@ -248,18 +337,7 @@
                 android:textSize="14sp"
                 android:textAllCaps="false" />
 
-            <!-- NEW: COPY TRANSLATED TEXT -->
-            <Button
-                android:id="@+id/btn_copy_translation"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:backgroundTint="#3B82F6"
-                android:text="Copy Translation"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textAllCaps="false" />
+
 
         </LinearLayout>
 

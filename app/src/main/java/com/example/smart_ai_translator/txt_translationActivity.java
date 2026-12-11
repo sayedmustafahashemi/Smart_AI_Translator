@@ -17,7 +17,7 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
-
+import android.content.Intent;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -38,6 +38,12 @@ import java.nio.charset.StandardCharsets;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.widget.ImageButton;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
+import java.util.Locale;
+import android.text.Editable;
+import android.text.TextWatcher;
 
 
 
@@ -53,12 +59,16 @@ public class txt_translationActivity extends AppCompatActivity {
     // Manages saved translations in the local SQLite database.
     private TranslationHistoryDbHelper historyDb;
 
+    private TextToSpeech textToSpeech;
+    private boolean speechReady = false;
+
     // Tracks whether a successful translation is available to copy.
     private boolean hasValidTranslation = false;
 
 
     // Learning controls from our translation XML.
     private Button btnLearnWord;
+    private View translationIconToolbar;
     private View learningLayout;
 
 
@@ -94,11 +104,59 @@ public class txt_translationActivity extends AppCompatActivity {
         historyDb = new TranslationHistoryDbHelper(this);
 
 
+        // Initialize Android's Text-to-Speech engine.
+        textToSpeech = new TextToSpeech(this, status -> {
+
+            if (status == TextToSpeech.SUCCESS) {
+                speechReady = true;
+            } else {
+                speechReady = false;
+                Log.e("TextToSpeech", "Speech engine initialization failed");
+            }
+
+        });
+
+
+
         btn_back_translation = findViewById(R.id.btn_back_translation);
         spinnerFrom = findViewById(R.id.spinner_from_language);
         spinnerTo = findViewById(R.id.spinner_to_language);
         btn_swap_lang = findViewById(R.id.btn_swap_lang);
         edit_input_text = findViewById(R.id.edit_input_text);
+
+        // Original text speaker.
+        ImageButton btnListenOriginal =
+                findViewById(R.id.btn_listen_original);
+
+        // Enable the speaker only when the user enters text.
+        btnListenOriginal.setEnabled(
+                !edit_input_text.getText().toString().trim().isEmpty()
+        );
+
+        edit_input_text.addTextChangedListener(new TextWatcher() {
+
+            @Override
+            public void beforeTextChanged(
+                    CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(
+                    CharSequence s, int start, int before, int count) {
+
+                btnListenOriginal.setEnabled(
+                        !s.toString().trim().isEmpty()
+                );
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
+        // Speak the original input when tapped.
+        btnListenOriginal.setOnClickListener(v -> speakOriginalText());
+
         btn_translate = findViewById(R.id.btn_translate);
         txt_translation_result = findViewById(R.id.txt_translation_result);
 
@@ -128,8 +186,152 @@ public class txt_translationActivity extends AppCompatActivity {
 
 
 // Connect the Copy and Clear buttons to our XML layout.
-        Button btn_copy_translation = findViewById(R.id.btn_copy_translation);
+
         Button btn_clear_translation = findViewById(R.id.btn_clear_translation);
+
+
+        // Connect the compact translation toolbar.
+        translationIconToolbar =
+                findViewById(R.id.layout_translation_icon_actions);
+
+        ImageButton btnIconCopy =
+                findViewById(R.id.btn_icon_copy);
+
+        // Keep unfinished actions hidden for now.
+        findViewById(R.id.btn_icon_save).setVisibility(View.GONE);
+
+
+
+
+        // Copy the translated text directly.
+        btnIconCopy.setOnClickListener(v -> {
+
+            if (!hasValidTranslation
+                    || !btn_translate.isEnabled()
+                    || lastTranslatedWord == null
+                    || !lastTranslatedWord.equals(
+                    edit_input_text.getText().toString().trim())
+                    || !lastSourceLanguage.equals(
+                    spinnerFrom.getSelectedItem().toString())
+                    || !lastTargetLanguage.equals(
+                    spinnerTo.getSelectedItem().toString())) {
+
+                Toast.makeText(this,
+                        "Please translate the current text first.",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            ClipboardManager clipboard =
+                    (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+
+            if (clipboard != null) {
+                ClipData clip = ClipData.newPlainText(
+                        "Translated text",
+                        txt_translation_result.getText().toString()
+                );
+
+                clipboard.setPrimaryClip(clip);
+
+                Toast.makeText(this,
+                        "Translation copied!",
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+
+
+
+        // Connect the Save icon to existing vocabulary learning.
+        ImageButton btnIconSave =
+                findViewById(R.id.btn_icon_save);
+
+
+        btnIconSave.setOnClickListener(v -> {
+
+            String currentText =
+                    edit_input_text.getText().toString().trim();
+
+            String currentSource =
+                    spinnerFrom.getSelectedItem().toString();
+
+            String currentTarget =
+                    spinnerTo.getSelectedItem().toString();
+
+            // Never save an old or incomplete translation.
+            if (!hasValidTranslation
+                    || !btn_translate.isEnabled()
+                    || lastTranslatedWord == null
+                    || !currentText.equals(lastTranslatedWord)
+                    || !currentSource.equals(lastSourceLanguage)
+                    || !currentTarget.equals(lastTargetLanguage)) {
+
+                Toast.makeText(
+                        this,
+                        "Please translate the current text first.",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return;
+            }
+
+            // Single English word: use our existing learning system.
+            if (btnLearnWord.getVisibility() == View.VISIBLE) {
+
+                if (learningResponse != null) {
+
+                    if (!btnSaveLearnedWord.isEnabled()) {
+                        Toast.makeText(
+                                this,
+                                "This word was already saved.",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                        return;
+                    }
+
+                    saveLearnedWord();
+
+                } else if (btnLearnWord.isEnabled()) {
+
+                    loadWordLearning();
+
+                    Toast.makeText(
+                            this,
+                            "Loading learning details. Tap Save again when ready.",
+                            Toast.LENGTH_LONG
+                    ).show();
+
+                } else {
+
+                    Toast.makeText(
+                            this,
+                            "Learning details are loading...",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+
+            } else {
+
+                // Sentences, idioms and other translations.
+                saveTranslationPairToVocabulary();
+            }
+        });
+
+        // Connect the Listen icon to Text-to-Speech.
+        ImageButton btnIconListen =
+                findViewById(R.id.btn_icon_listen);
+
+        btnIconListen.setOnClickListener(v -> speakTranslatedText());
+
+
+        // SHARE ICON: Open Android's sharing menu.
+        ImageButton btnIconShare =
+                findViewById(R.id.btn_icon_share);
+
+        btnIconShare.setOnClickListener(v -> shareTranslation());
+
+
+
+
 
 
 // CLEAR BUTTON: Remove input and displayed translation.
@@ -149,6 +351,11 @@ public class txt_translationActivity extends AppCompatActivity {
 
             // Prevent copying the placeholder.
             hasValidTranslation = false;
+
+
+            hasValidTranslation = false;
+            translationIconToolbar.setVisibility(View.GONE);
+
 
             learningResponse = null;
             btnSaveLearnedWord.setVisibility(View.GONE);
@@ -171,31 +378,7 @@ public class txt_translationActivity extends AppCompatActivity {
         });
 
 
-// COPY BUTTON: Copy only a successful translation.
-        btn_copy_translation.setOnClickListener(v -> {
 
-            // Do not copy placeholders, errors, or loading messages.
-            if (!hasValidTranslation || !btn_translate.isEnabled()) {
-                Toast.makeText(this, "No translation to copy", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // Access Android's clipboard service.
-            ClipboardManager clipboard =
-                    (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-
-            // Copy the actual translated text.
-            if (clipboard != null) {
-                ClipData clip = ClipData.newPlainText(
-                        "Translated text",
-                        txt_translation_result.getText().toString()
-                );
-
-                clipboard.setPrimaryClip(clip);
-
-                Toast.makeText(this, "Translation copied", Toast.LENGTH_SHORT).show();
-            }
-        });
 
 
 
@@ -395,6 +578,15 @@ public class txt_translationActivity extends AppCompatActivity {
 // A new translation request has started.
         hasValidTranslation = false;
 
+
+        hasValidTranslation = false;
+        translationIconToolbar.setVisibility(View.GONE);
+
+// Existing code continues.
+        btn_translate.setEnabled(false);
+        txt_translation_result.setText("Translating with AI...");
+
+
         lastTranslatedWord = null;
         learningResponse = null;
 
@@ -504,6 +696,12 @@ public class txt_translationActivity extends AppCompatActivity {
                     // The AI returned a valid translation, so copying is allowed.
                     hasValidTranslation = true;
 
+                    translationIconToolbar.setVisibility(View.VISIBLE);
+                    findViewById(R.id.btn_icon_share)
+                            .setVisibility(View.VISIBLE);
+                    findViewById(R.id.btn_icon_listen)
+                            .setVisibility(View.VISIBLE);
+
                     lastTranslatedWord = inputText;
                     lastSourceLanguage = fromLanguage;
                     lastTargetLanguage = toLanguage;
@@ -529,6 +727,10 @@ public class txt_translationActivity extends AppCompatActivity {
                     btnLearnWord.setVisibility(
                             canLearn ? View.VISIBLE : View.GONE
                     );
+
+
+                    findViewById(R.id.btn_icon_save).setVisibility(View.VISIBLE);
+
 
 
                     // Warn only if the translation could not be saved.
@@ -963,6 +1165,372 @@ public class txt_translationActivity extends AppCompatActivity {
 
         dialog.show();
     }
+
+
+    private void saveTranslationPairToVocabulary() {
+
+        final String original = lastTranslatedWord;
+        final String source = lastSourceLanguage;
+        final String target = lastTargetLanguage;
+
+        final String translation =
+                txt_translation_result.getText().toString().trim();
+
+        if (original == null || translation.isEmpty()) {
+            Toast.makeText(
+                    this,
+                    "No valid translation to save.",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        // Let the user review the translated sentence.
+        EditText editMeaning = new EditText(this);
+        editMeaning.setText(translation);
+        editMeaning.setTextDirection(
+                View.TEXT_DIRECTION_FIRST_STRONG
+        );
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Save Translation")
+                .setMessage("Review the translation before saving.")
+                .setView(editMeaning)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save", null)
+                .create();
+
+        dialog.setOnShowListener(unused -> {
+
+            dialog.getButton(
+                    AlertDialog.BUTTON_POSITIVE
+            ).setOnClickListener(v -> {
+
+                String reviewedTranslation =
+                        editMeaning.getText().toString().trim();
+
+                if (reviewedTranslation.isEmpty()) {
+                    editMeaning.setError("Translation cannot be empty");
+                    return;
+                }
+
+                // Recheck in case the user changed the text or languages.
+                if (!hasValidTranslation
+                        || !btn_translate.isEnabled()
+                        || !original.equals(
+                        edit_input_text.getText().toString().trim()
+                )
+                        || !source.equals(
+                        spinnerFrom.getSelectedItem().toString()
+                )
+                        || !target.equals(
+                        spinnerTo.getSelectedItem().toString()
+                )
+                        || !translation.equals(
+                        txt_translation_result.getText().toString().trim()
+                )) {
+
+                    Toast.makeText(
+                            this,
+                            "Translation changed. Please translate again.",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    dialog.dismiss();
+                    return;
+                }
+
+                VocabularyDbHelper db =
+                        new VocabularyDbHelper(this);
+
+                try {
+
+                    long savedId = db.saveWord(
+                            original,
+                            reviewedTranslation,
+                            source,
+                            target,
+                            null,
+                            null,
+                            null,
+                            null
+                    );
+
+                    if (savedId == -1) {
+                        throw new Exception("Database insertion failed");
+                    }
+
+                    Toast.makeText(
+                            this,
+                            "Translation saved successfully!",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    dialog.dismiss();
+
+                } catch (Exception e) {
+
+                    Toast.makeText(
+                            this,
+                            "Save failed: " + e.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
+
+                } finally {
+                    db.close();
+                }
+            });
+        });
+
+        dialog.show();
+    }
+
+
+    private void speakTranslatedText() {
+
+        // Do not speak an outdated or incomplete translation.
+        if (!hasValidTranslation
+                || !btn_translate.isEnabled()
+                || lastTranslatedWord == null
+                || !lastTranslatedWord.equals(
+                edit_input_text.getText().toString().trim()
+        )
+                || !lastSourceLanguage.equals(
+                spinnerFrom.getSelectedItem().toString()
+        )
+                || !lastTargetLanguage.equals(
+                spinnerTo.getSelectedItem().toString()
+        )) {
+
+            Toast.makeText(this,
+                    "Please translate the current text first.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!speechReady || textToSpeech == null) {
+            Toast.makeText(this,
+                    "Speech engine is not ready.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String text = txt_translation_result.getText()
+                .toString().trim();
+
+        // Select the language of the translated result.
+        Locale language;
+
+        switch (lastTargetLanguage) {
+            case "English":
+                language = Locale.US;
+                break;
+
+            case "Dari":
+                language = Locale.forLanguageTag("fa-AF");
+                break;
+
+            case "Pashto":
+                language = Locale.forLanguageTag("ps-AF");
+                break;
+
+            default:
+                Toast.makeText(this,
+                        "Speech language is unsupported.",
+                        Toast.LENGTH_SHORT).show();
+                return;
+        }
+
+        // Check whether the device supports this language.
+        int availability =
+                textToSpeech.isLanguageAvailable(language);
+
+        if (availability < TextToSpeech.LANG_AVAILABLE) {
+            Toast.makeText(this,
+                    lastTargetLanguage + " voice is unavailable.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (textToSpeech.setLanguage(language)
+                < TextToSpeech.LANG_AVAILABLE) {
+            Toast.makeText(this,
+                    "Could not select the speech language.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Our app should not rely on online speech voices.
+        Voice voice = textToSpeech.getVoice();
+
+        if (voice == null || voice.isNetworkConnectionRequired()) {
+            Toast.makeText(this,
+                    "No offline voice is available.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        textToSpeech.speak(
+                text,
+                TextToSpeech.QUEUE_FLUSH,
+                null,
+                "translated_text_audio"
+        );
+    }
+
+
+    @Override
+    protected void onDestroy() {
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+            textToSpeech.shutdown();
+        }
+
+        super.onDestroy();
+    }
+
+
+    private void shareTranslation() {
+
+        // Prevent sharing an outdated or incomplete translation.
+        if (!hasValidTranslation
+                || !btn_translate.isEnabled()
+                || lastTranslatedWord == null
+                || !lastTranslatedWord.equals(
+                edit_input_text.getText().toString().trim()
+        )
+                || !lastSourceLanguage.equals(
+                spinnerFrom.getSelectedItem().toString()
+        )
+                || !lastTargetLanguage.equals(
+                spinnerTo.getSelectedItem().toString()
+        )) {
+
+            Toast.makeText(
+                    this,
+                    "Please translate the current text first.",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        String translatedText =
+                txt_translation_result.getText().toString().trim();
+
+        // Build a clear message with both languages.
+        String shareText =
+                lastSourceLanguage + ": " + lastTranslatedWord
+                        + "\n\n"
+                        + lastTargetLanguage + ": " + translatedText;
+
+        // Android's built-in text-sharing feature.
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType("text/plain");
+        shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+
+        // Let the user choose a compatible application.
+        startActivity(
+                Intent.createChooser(shareIntent, "Share translation")
+        );
+    }
+
+    private void speakOriginalText() {
+
+        String originalText =
+                edit_input_text.getText().toString().trim();
+
+        if (originalText.isEmpty()) {
+            Toast.makeText(
+                    this,
+                    "Please enter text first.",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        if (!speechReady || textToSpeech == null) {
+            Toast.makeText(
+                    this,
+                    "Speech engine is not ready.",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        // Get the language selected for the ORIGINAL text.
+        String sourceLanguage =
+                spinnerFrom.getSelectedItem().toString();
+
+        Locale language;
+
+        switch (sourceLanguage) {
+
+            case "English":
+                language = Locale.US;
+                break;
+
+            case "Dari":
+                language = Locale.forLanguageTag("fa-AF");
+                break;
+
+            case "Pashto":
+                language = Locale.forLanguageTag("ps-AF");
+                break;
+
+            default:
+                Toast.makeText(
+                        this,
+                        "Unsupported language.",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+        }
+
+        // Check whether Android supports this language.
+        int availability =
+                textToSpeech.isLanguageAvailable(language);
+
+        if (availability < TextToSpeech.LANG_AVAILABLE) {
+            Toast.makeText(
+                    this,
+                    sourceLanguage + " speech is unavailable.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
+
+        int result = textToSpeech.setLanguage(language);
+
+        if (result < TextToSpeech.LANG_AVAILABLE) {
+            Toast.makeText(
+                    this,
+                    "Cannot select this speech language.",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        // Avoid using an online-only voice.
+        Voice voice = textToSpeech.getVoice();
+
+        if (voice == null || voice.isNetworkConnectionRequired()) {
+            Toast.makeText(
+                    this,
+                    "No offline voice is available.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
+
+        // Speak the original text.
+        textToSpeech.speak(
+                originalText,
+                TextToSpeech.QUEUE_FLUSH,
+                null,
+                "original_text_audio"
+        );
+    }
+
 
 
 
