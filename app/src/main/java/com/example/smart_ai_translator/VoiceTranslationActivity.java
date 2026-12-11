@@ -234,15 +234,25 @@ public class VoiceTranslationActivity extends AppCompatActivity {
                                     @NonNull RecognitionSupport support
                             ) {
 
-                                // Display the recognizer's reported languages.
-                                recognizedText.setText(
-                                        "Installed on device:\n" +
-                                                support.getInstalledOnDeviceLanguages() +
-                                                "\n\nOnline languages:\n" +
-                                                support.getOnlineLanguages() +
-                                                "\n\nAvailable for download:\n" +
-                                                support.getSupportedOnDeviceLanguages()
+
+// Keep technical recognition information in Logcat,
+// not inside the user's recognized speech box.
+                                Log.d(
+                                        "VoiceRecognition",
+                                        "Installed: " + support.getInstalledOnDeviceLanguages()
                                 );
+
+                                Log.d(
+                                        "VoiceRecognition",
+                                        "Online: " + support.getOnlineLanguages()
+                                );
+
+                                Log.d(
+                                        "VoiceRecognition",
+                                        "Downloadable: " + support.getSupportedOnDeviceLanguages()
+                                );
+
+
                             }
 
                             @Override
